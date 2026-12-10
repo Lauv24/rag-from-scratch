@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Demo design options</title>
+<style>
+body{margin:0;background:#efeeea;color:#1c1c1a;font:14px/1.5 "Segoe UI",Inter,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:34px 32px 60px}
+h1{font:400 30px "Iowan Old Style",Georgia,serif;margin:0 0 4px}p.s{color:#66655f;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{background:#fff;border:1px solid #dddcd5;border-radius:10px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.09)}
+.frame{height:300px;overflow:hidden;position:relative;border-bottom:1px solid #e6e5df;background:#fafafa}
+.frame img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.meta{padding:12px 16px 14px}.meta h2{font-size:15px;margin:0 0 2px}.meta div{color:#66655f;font-size:13px}
+.meta a{display:inline-block;margin-top:8px;font-size:13px;color:#2b4a7a;text-decoration:none;border-bottom:1px solid #c6cfdf}
+</style></head><body><main>
+<h1>Six directions for the demo</h1><p class="s">Same question, same real retrieval results, six visual styles. Open each in full to see its motion.</p>
+<div class="grid">
+<div class="card"><div class="frame"><a href="demo_v3_classic.html"><img src="thumbs/A.jpg" alt="A"></a></div><div class="meta"><h2>A · Classic editorial</h2><div>Warm paper, serif type, thin rules, answer written out like an article.</div><a href="demo_v3_classic.html">Open full size</a></div></div>
+<div class="card"><div class="frame"><a href="demo_B_swiss.html"><img src="thumbs/B.jpg" alt="B"></a></div><div class="meta"><h2>B · Swiss minimal</h2><div>White, black and one red; strict grid, large type, numbered sections.</div><a href="demo_B_swiss.html">Open full size</a></div></div>
+<div class="card"><div class="frame"><a href="demo_C_paper.html"><img src="thumbs/C.jpg" alt="C"></a></div><div class="meta"><h2>C · Research paper</h2><div>Abstract, numbered sections, Table 1 and Figure 1, footnote citations.</div><a href="demo_C_paper.html">Open full size</a></div></div>
+<div class="card"><div class="frame"><a href="demo_D_devtool.html"><img src="thumbs/D.jpg" alt="D"></a></div><div class="meta"><h2>D · Developer tool</h2><div>Dark and precise, sidebar with live model status, keyboard shortcuts.</div><a href="demo_D_devtool.html">Open full size</a></div></div>
+<div class="card"><div class="frame"><a href="demo_E_soft.html"><img src="thumbs/E.jpg" alt="E"></a></div><div class="meta"><h2>E · Soft product</h2><div>Light, rounded cards, soft shadows, sliding tab selector.</div><a href="demo_E_soft.html">Open full size</a></div></div>
+<div class="card"><div class="frame"><a href="demo_F_notebook.html"><img src="thumbs/F.jpg" alt="F"></a></div><div class="meta"><h2>F · Interactive notebook</h2><div>Each stage is a cell that runs in turn: tokens, keyword, semantic, fusion, prompt, answer.</div><a href="demo_F_notebook.html">Open full size</a></div></div>
+</div></main></body></html>

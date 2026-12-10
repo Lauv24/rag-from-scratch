@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>F · Interactive notebook</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fafaf8;--ink:#1c1c1a;--m:#62625c;--f:#9a9a92;--line:#e4e3dc;--cell:#fff;--in:#f4f3ee;--acc:#2b4a7a;--green:#2f6a4f;--greenbg:#e8f2ec;--amber:#9a6a14;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Segoe UI",Inter,system-ui,sans-serif;--mono:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 var(--sans)}
+header{border-bottom:1px solid var(--line);background:#fff}
+.hb{max-width:1040px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:26px}
+.lg{font-family:var(--serif);font-size:19px}.hb nav{display:flex;gap:20px;font-size:13.5px;color:var(--m)}.hb nav .on{color:var(--ink);font-weight:600}
+.hb .r{margin-left:auto;display:flex;gap:10px;font-size:13px;color:var(--m)}
+.runall{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:5px 12px;font:600 12.5px var(--sans);cursor:pointer;transition:opacity .2s}.runall:hover{opacity:.85}
+main{max-width:1040px;margin:0 auto;padding:36px 28px 80px}
+h1{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 6px;letter-spacing:-.3px}
+.intro{color:var(--m);max-width:760px;margin:0 0 26px}
+.cell{display:grid;grid-template-columns:70px 1fr;gap:0;margin-bottom:14px;opacity:.35;transition:opacity .5s}
+.cell.ready,.cell.done{opacity:1}
+.gut{font:12px var(--mono);color:var(--f);padding-top:12px;text-align:right;padding-right:14px;transition:color .3s}
+.cell.run .gut{color:var(--amber)}.cell.done .gut{color:var(--green)}
+.box{background:var(--cell);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.cell.run .box{border-color:#d9c49a;box-shadow:0 0 0 3px rgba(217,196,154,.25)}
+.hd{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--in);border-bottom:1px solid var(--line);font-size:13px}
+.hd b{font-weight:600}.hd .t{margin-left:auto;font:11.5px var(--mono);color:var(--f)}
+.hd .st{font:11.5px var(--mono);color:var(--f)}.cell.run .st{color:var(--amber)}.cell.done .st{color:var(--green)}
+.code{font:13px/1.6 var(--mono);padding:10px 14px;color:#3d3d38;border-bottom:1px solid var(--line);white-space:pre}
+.code .k{color:var(--acc)}.code .c{color:var(--f)}.code .s{color:var(--green)}
+.out{padding:12px 14px;max-height:0;overflow:hidden;transition:max-height .8s ease, padding .4s}
+.cell:not(.done) .out{padding-top:0;padding-bottom:0}
+.cell.done .out{max-height:900px}
+.q{font-family:var(--serif);font-size:19px}
+.toks{display:flex;flex-wrap:wrap;gap:6px}
+.toks span{font:12.5px var(--mono);background:var(--in);border:1px solid var(--line);border-radius:5px;padding:1px 7px;opacity:0;transform:translateY(4px);transition:all .3s}
+.toks span.on{opacity:1;transform:none}
+.toks span.miss{border-style:dashed;color:var(--f)}
+.note{font-size:13px;color:var(--m);margin-top:8px}
+.rk{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.rk div{font-size:11px;padding:6px 6px;border-radius:5px;background:var(--in);color:var(--m);min-height:46px;line-height:1.3;opacity:0;transform:scale(.96);transition:all .3s}
+.rk div.on{opacity:1;transform:none}.rk div i{display:block;font:10.5px var(--mono);font-style:normal;color:var(--f)}
+.rk div.h{background:var(--greenbg);color:var(--green);font-weight:600}.rk div.h i{color:var(--green)}
+.rk div.cut{opacity:.35!important}
+.cap{font-size:12.5px;color:var(--m);margin-top:8px}
+.ans p{font-family:var(--serif);font-size:16.5px;line-height:1.65;margin:0 0 12px}
+.w{opacity:0;transition:opacity .25s}.w.on{opacity:1}
+code{font:13px var(--mono);background:var(--in);padding:0 4px;border-radius:3px}
+pre{font:13px/1.55 var(--mono);background:var(--in);border-radius:8px;padding:10px 14px;margin:0 0 12px}
+sup{font:600 11px var(--sans);color:var(--acc)}
+.mx{display:flex;gap:22px;font-size:12.5px;color:var(--m);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.mx b{color:var(--ink)}
+.prompt{font:12.5px/1.55 var(--mono);color:var(--m);background:var(--in);border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+.prompt b{color:var(--ink);font-weight:600}
+.br{display:grid;grid-template-columns:190px 1fr 56px;gap:12px;align-items:center;font-size:13px;padding:5px 0}
+.br .tk{height:12px;background:var(--in);border-radius:3px;position:relative}
+.br .f{position:absolute;left:0;top:0;bottom:0;background:#b9b8ad;border-radius:3px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.br.me{font-weight:600}.br.me .f{background:var(--acc)}
+.br .ci{position:absolute;top:-3px;bottom:-3px;border-left:1px solid var(--ink);border-right:1px solid var(--ink);opacity:0;transition:opacity .5s 1s}
+.br .ci::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink)}
+.cell.done .br .ci{opacity:1}
+.br .v{font:13px var(--mono);text-align:right}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.cell{opacity:1!important}.out{max-height:none!important}.toks span,.rk div,.w{opacity:1!important;transform:none!important}}
+.mk{position:fixed;right:14px;bottom:12px;font-size:11px;color:var(--m);background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+</style></head><body>
+<header><div class="hb"><div class="lg">Documentation Search</div><nav><span class="on">Notebook</span><span>Evaluation</span><span>Your PDF</span></nav>
+<div class="r"><span>Model: Qwen3.8-27B</span><button class="runall" id="rerun">Run all again</button></div></div></header>
+<main>
+<h1>From question to cited answer, step by step</h1>
+<p class="intro">Each cell below is one stage of the system, running live on your question: the hand-written keyword search, the
+embedding search, the rank fusion, the prompt, and the answer. Edit the question and run it again.</p>
+
+<div class="cell" data-ms="0"><div class="gut">[1]</div><div class="box">
+<div class="hd"><b>Question</b><span class="st"></span></div>
+<div class="out"><div class="q">How can I make sure each sales rep only sees their own rows in a shared table?</div></div></div></div>
+
+<div class="cell" data-ms="900"><div class="gut">[2]</div><div class="box">
+<div class="hd"><b>Keyword search</b><span class="st"></span><span class="t">BM25, written by hand · &lt;1 ms</span></div>
+<div class="code"><span class="k">tokens</span> = tokenize(question)          <span class="c"># lowercase, drop stopwords, light stemming</span>
+<span class="k">ranked</span> = bm25.search(tokens, k=<span class="s">100</span>)    <span class="c"># k1 = 1.2, b = 0.75, Lucene idf</span></div>
+<div class="out"><div class="toks"><span>make</span><span>sure</span><span>each</span><span>sale</span><span>rep</span><span>only</span><span>see</span><span>own</span><span>row</span><span>shared</span><span>table</span><span class="miss">security? never said</span><span class="miss">policy? never said</span></div>
+<div class="rk" style="margin-top:12px"><div><i>1</i>Aggregate Functions</div><div><i>2</i>GROUP BY and HAVING</div><div><i>3</i>COPY, Parameters</div><div><i>4</i>Window Functions</div><div><i>5</i>Populating a DB</div><div><i>6</i>Temporary Tables</div><div><i>7</i>GROUP BY and HAVING</div><div><i>8</i>Privileges</div><div class="h"><i>9</i>Row Security</div></div>
+<div class="cap">The question never uses the words the docs use ("security", "policy"), so keyword search finds the right page only at rank 9.</div></div></div></div>
+
+<div class="cell" data-ms="1300"><div class="gut">[3]</div><div class="box">
+<div class="hd"><b>Semantic search</b><span class="st"></span><span class="t">bge-large embeddings · 224 ms</span></div>
+<div class="code"><span class="k">q_vec</span>  = embedder.embed_queries([question])   <span class="c"># 1024 numbers that encode meaning</span>
+<span class="k">ranked</span> = index.search(q_vec, k=<span class="s">100</span>)          <span class="c"># cosine similarity, brute force, written by hand</span></div>
+<div class="out"><div class="rk"><div class="h"><i>1</i>Row Security</div><div class="h"><i>2</i>Row Security</div><div class="h"><i>3</i>Row Security</div><div class="h"><i>4</i>Row Security</div><div class="h"><i>5</i>Row Security</div><div class="h"><i>6</i>Row Security</div><div><i>7</i>INSERT, Examples</div><div><i>8</i>SELECT, Locking</div><div><i>9</i>COPY, Notes</div></div>
+<div class="cap">Matching meaning rather than words, the embedding model puts the Row Security Policies page first.</div></div></div></div>
+
+<div class="cell" data-ms="900"><div class="gut">[4]</div><div class="box">
+<div class="hd"><b>Rank fusion</b><span class="st"></span><span class="t">reciprocal rank fusion, k = 60</span></div>
+<div class="code"><span class="k">fused</span> = rrf([bm25_ranked, dense_ranked], k=<span class="s">60</span>)   <span class="c"># score = sum of 1 / (60 + rank)</span>
+<span class="k">top5</span>  = fused[:<span class="s">5</span>]</div>
+<div class="out"><div class="rk"><div class="h"><i>1</i>Row Security</div><div class="h"><i>2</i>Row Security</div><div class="h"><i>3</i>Row Security</div><div><i>4</i>Privileges</div><div><i>5</i>INSERT, Examples</div><div class="cut"><i>6</i>GROUP BY and HAVING</div><div class="cut"><i>7</i>Index-Only Scans</div><div class="cut"><i>8</i>GROUP BY and HAVING</div><div class="cut h"><i>9</i>Row Security</div></div>
+<div class="cap">Only the top five reach the language model. Fusion keeps the semantic winners and still lets an exact keyword hit through.</div></div></div></div>
+
+<div class="cell" data-ms="700"><div class="gut">[5]</div><div class="box">
+<div class="hd"><b>Prompt</b><span class="st"></span><span class="t">the model sees only these passages</span></div>
+<div class="out"><div class="prompt"><b>System:</b> Answer only from the documentation excerpts. Cite [n] on every factual sentence. If they do not answer the question, reply exactly: "I couldn't find this in the pandas or PostgreSQL documentation I have."
+
+<b>[1]</b> (PostgreSQL 19: 5.10. Row Security Policies) We can then see that an administrator connecting over a network&hellip;
+<b>[2]</b> (PostgreSQL 19: 5.10. Row Security Policies) Enabling and disabling row security, as well as adding policies&hellip;
+<b>[3]</b> &hellip; <b>[4]</b> &hellip; <b>[5]</b> &hellip;
+
+<b>Question:</b> How can I make sure each sales rep only sees their own rows in a shared table?</div></div></div></div>
+
+<div class="cell" data-ms="1400"><div class="gut">[6]</div><div class="box">
+<div class="hd"><b>Answer</b><span class="st"></span><span class="t">qwen3.8-27b · 1.4 s</span></div>
+<div class="out"><div class="ans">
+<p>Enable row-level security on the table, then add a policy whose <code>USING</code> clause only matches the rows that belong to the current user.<sup>[2][3]</sup></p>
+<pre>ALTER TABLE sales ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY rep_own_rows ON sales
+    USING (rep_name = current_user);</pre>
+<p>Every <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> a rep runs then sees only rows where <code>rep_name</code> matches their database user.<sup>[2]</sup></p></div>
+<div class="mx"><span>Cited <b>2 of 5</b> passages</span><span>No invented citations</span><span>Total <b>1.7 s</b></span></div></div></div></div>
+
+<div class="cell" data-ms="600"><div class="gut">[7]</div><div class="box">
+<div class="hd"><b>How good is this, in general?</b><span class="st"></span><span class="t">56 held-out questions · nDCG@10</span></div>
+<div class="out">
+<div class="br"><span>Keyword (BM25)</span><div class="tk"><div class="f" data-w="61.8"></div><div class="ci" style="left:51.4%;width:20.5%"></div></div><span class="v">0.618</span></div>
+<div class="br"><span>Semantic, bge-large</span><div class="tk"><div class="f" data-w="73.8"></div><div class="ci" style="left:64.5%;width:18.6%"></div></div><span class="v">0.738</span></div>
+<div class="br me"><span>Hybrid, this notebook</span><div class="tk"><div class="f" data-w="71.2"></div><div class="ci" style="left:61.3%;width:19.4%"></div></div><span class="v">0.712</span></div>
+<div class="br"><span>Semantic, Qwen3-0.6B</span><div class="tk"><div class="f" data-w="80.8"></div><div class="ci" style="left:72.2%;width:16.4%"></div></div><span class="v">0.808</span></div>
+<div class="br"><span>Hybrid + reranker</span><div class="tk"><div class="f" data-w="81.5"></div></div><span class="v">0.815</span></div>
+<div class="cap">95% bootstrap intervals. Hybrid beats keyword search alone by +0.094 (p = 0.001); the settings were fixed before these questions were scored.</div></div></div></div>
+</main>
+<div class="mk">F · Interactive notebook · mockup</div>
+<script>
+(function(){const R=matchMedia('(prefers-reduced-motion: reduce)').matches,W=m=>new Promise(r=>setTimeout(r,R?0:m));
+const ps=[...document.querySelectorAll('.ans p')];
+ps.forEach(p=>{[...p.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)});c.replaceWith(f)}else c.classList.add('w')})});
+const cells=[...document.querySelectorAll('.cell')];
+function reset(){cells.forEach(c=>{c.className='cell';c.querySelector('.st').textContent=''});document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.br .f').forEach(f=>f.style.width='0')}
+async function runAll(){reset();await W(300);
+ for(const[i,c]of cells.entries()){c.classList.add('ready','run');c.querySelector('.gut').textContent='[*]';c.querySelector('.st').textContent='running';
+  c.scrollIntoView&&i>1&&!R&&c.scrollIntoView({behavior:'smooth',block:'center'});
+  await W(+c.dataset.ms);c.classList.remove('run');c.classList.add('done');c.querySelector('.gut').textContent=`[${i+1}]`;c.querySelector('.st').textContent='done';
+  for(const t of c.querySelectorAll('.toks span')){t.classList.add('on');await W(40)}
+  for(const d of c.querySelectorAll('.rk div')){d.classList.add('on');await W(45)}
+  if(c.querySelector('.ans')){for(const p of ps)for(const w of p.querySelectorAll('.w')){w.classList.add('on');await W(28)}}
+  c.querySelectorAll('.br .f').forEach((f,j)=>setTimeout(()=>f.style.width=f.dataset.w+'%',j*90));
+  await W(250);}}
+document.getElementById('rerun').onclick=()=>{scrollTo({top:0,behavior:R?'auto':'smooth'});runAll()};
+runAll();})();
+</script></body></html>

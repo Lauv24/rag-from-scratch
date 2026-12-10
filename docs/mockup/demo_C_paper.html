@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>C · Research paper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#111;--soft:#444;--faint:#777;--rule:#cfcfcf;--blue:#1f3f8f;--serif:"Latin Modern Roman","CMU Serif","Computer Modern","Cambria","Georgia",serif;--mono:"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#fbfbf9;color:var(--ink);font:17px/1.6 var(--serif)}
+.page{max-width:900px;margin:0 auto;padding:56px 60px 80px;background:#fff;box-shadow:0 0 0 1px #ececec,0 20px 60px rgba(0,0,0,.05);min-height:100vh}
+.top{display:flex;justify-content:space-between;font-size:13px;color:var(--faint);border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:36px;font-variant:small-caps;letter-spacing:.6px}
+.top span.on{color:var(--ink)}.top nav{display:flex;gap:22px}
+h1{font-weight:400;font-size:33px;line-height:1.2;text-align:center;margin:0 0 14px;opacity:0;animation:fade 1s .1s forwards}
+.auth{text-align:center;font-size:15px;color:var(--soft);margin-bottom:6px;opacity:0;animation:fade 1s .3s forwards}
+.date{text-align:center;font-size:13px;color:var(--faint);margin-bottom:30px;opacity:0;animation:fade 1s .4s forwards}
+.abs{margin:0 50px 34px;font-size:15px;line-height:1.55;opacity:0;animation:fade 1s .6s forwards}.abs b{font-variant:small-caps;letter-spacing:.5px;font-weight:600}
+h2{font-weight:600;font-size:19px;margin:34px 0 12px}h2 span{margin-right:14px}
+.ask{display:flex;border:1px solid var(--ink);margin:6px 0 6px}
+.ask input{flex:1;border:0;font:italic 17px var(--serif);padding:12px 14px;outline:none;background:transparent}
+.ask button{border:0;border-left:1px solid var(--ink);background:#fff;font:600 14px var(--serif);font-variant:small-caps;letter-spacing:1px;padding:0 22px;cursor:pointer;transition:background .25s,color .25s}.ask button:hover{background:var(--ink);color:#fff}
+.hint{font-size:13.5px;color:var(--faint)}.hint i{color:var(--soft)}
+.ans p{margin:0 0 14px;text-align:justify;hyphens:auto}.w{opacity:0;transition:opacity .3s}.w.on{opacity:1}
+a.fn{color:var(--blue);text-decoration:none;font-size:12px;vertical-align:super;line-height:0}
+code{font:14px var(--mono)}
+pre{font:14px/1.55 var(--mono);margin:6px 0 16px;padding:12px 16px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);opacity:0;transition:opacity .8s}pre.on{opacity:1}
+figure{margin:24px 0 10px}
+figcaption{font-size:14.5px;color:var(--soft);margin-top:10px;line-height:1.5}figcaption b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font-weight:600;text-align:left;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);padding:6px 8px}
+td{padding:4px 8px;white-space:nowrap}tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+td.n{color:var(--faint);width:28px}td.h{font-weight:700}
+.trace td{opacity:0;transition:opacity .3s}.trace td.on{opacity:1}
+.trace td.cut{color:#aaa}
+svg text{font-family:var(--serif)}
+.bar{transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.chart.on .bar{transform:scaleX(1)}
+.whisk{opacity:0;transition:opacity .6s 1.2s}.chart.on .whisk{opacity:1}
+.notes{margin-top:40px;border-top:1px solid var(--rule);padding-top:10px;font-size:13.5px;color:var(--soft)}
+.notes p{margin:4px 0;opacity:0;transform:translateY(4px);transition:all .5s}.notes p.on{opacity:1;transform:none}.notes sup{color:var(--blue)}
+.notes q{quotes:none;font-style:italic;color:var(--ink)}
+.facts{font-size:14px;color:var(--soft);margin:6px 0 0}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}h1,.auth,.date,.abs,.w,pre,.trace td,.notes p{opacity:1!important;transform:none!important}.bar{transform:none!important}.whisk{opacity:1!important}}
+.mk{position:fixed;right:14px;bottom:12px;font:11px sans-serif;background:#fff;border:1px solid #ccc;padding:4px 8px}
+</style></head><body><div class="page">
+<div class="top"><nav><span class="on">Ask</span><span>Retrieval</span><span>Evaluation</span><span>Your PDF</span></nav><span>model: Qwen3.8-27B</span></div>
+<h1>Answering Questions over the pandas and PostgreSQL Documentation with Hand-Built Hybrid Retrieval</h1>
+<div class="auth">An interactive report</div>
+<div class="date">Test split scored once under a pre-registered protocol, December 2026</div>
+<p class="abs"><b>Abstract.</b> We build keyword search (BM25), heading-aware chunking, a vector index and reciprocal rank fusion from first
+principles over 2,002 passages from 168 documentation pages. On 56 held-out questions, hybrid retrieval reaches nDCG@10 of 0.712
+against 0.618 for keyword search alone (+0.094, 95% CI [+0.035, +0.155], p = 0.001). Answers cite the passages they use, and decline
+when the documentation does not cover the question. Ask your own question below.</p>
+
+<h2><span>1</span>Query</h2>
+<div class="ask"><input value="How can I make sure each sales rep only sees their own rows in a shared table?"><button>Run</button></div>
+<div class="hint">Examples: <i>working hours that skip holidays; ORDER BY inside a UNION; Int64 versus int64; a Power BI dashboard (outside the corpus).</i></div>
+
+<h2><span>2</span>Answer</h2>
+<div class="ans">
+<p>Enable row-level security on the table, then create a policy whose <code>USING</code> clause admits only the rows belonging to the current user.<a class="fn">2</a><a class="fn">,3</a></p>
+<pre>ALTER TABLE sales ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY rep_own_rows ON sales
+    USING (rep_name = current_user);</pre>
+<p>Every <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> issued by a representative then returns only rows whose <code>rep_name</code> equals their database user.<a class="fn">2</a></p>
+</div>
+<p class="facts">Retrieval 251 ms on CPU; generation 1.4 s; 2 of 5 supplied passages cited; served by qwen3.8-27b.</p>
+
+<h2><span>3</span>Retrieval</h2>
+<figure>
+<table class="trace"><thead><tr><th colspan="2">Keyword (BM25)</th><th colspan="2">Semantic (bge-large)</th><th colspan="2">Fused (RRF, k = 60)</th></tr></thead><tbody>
+<tr><td class="n">1</td><td>Aggregate Functions</td><td class="n">1</td><td class="h">Row Security Policies</td><td class="n">1</td><td class="h">Row Security Policies</td></tr>
+<tr><td class="n">2</td><td>GROUP BY and HAVING</td><td class="n">2</td><td class="h">Row Security Policies</td><td class="n">2</td><td class="h">Row Security Policies</td></tr>
+<tr><td class="n">3</td><td>COPY, Parameters</td><td class="n">3</td><td class="h">Row Security Policies</td><td class="n">3</td><td class="h">Row Security Policies</td></tr>
+<tr><td class="n">4</td><td>Window Functions</td><td class="n">4</td><td class="h">Row Security Policies</td><td class="n">4</td><td>Privileges</td></tr>
+<tr><td class="n">5</td><td>Populating a Database</td><td class="n">5</td><td class="h">Row Security Policies</td><td class="n">5</td><td>INSERT, Examples</td></tr>
+<tr><td class="n">6</td><td>Temporary Tables</td><td class="n">6</td><td class="h">Row Security Policies</td><td class="n cut">6</td><td class="cut">GROUP BY and HAVING</td></tr>
+<tr><td class="n">7</td><td>GROUP BY and HAVING</td><td class="n">7</td><td>INSERT, Examples</td><td class="n cut">7</td><td class="cut">Index-Only Scans</td></tr>
+<tr><td class="n">8</td><td>Privileges</td><td class="n">8</td><td>SELECT, Locking Clause</td><td class="n cut">8</td><td class="cut">GROUP BY and HAVING</td></tr>
+<tr><td class="n">9</td><td class="h">Row Security Policies</td><td class="n">9</td><td>COPY, Notes</td><td class="n cut">9</td><td class="cut">Row Security Policies</td></tr>
+</tbody></table>
+<figcaption><b>Table 1.</b> Top nine passages from each retriever for the query above; passages from the relevant page in bold.
+The query says "sees their own rows" while the documentation says "row security policy": BM25 ranks the relevant page ninth,
+the embedding model first, and fusion keeps it first. Only ranks 1 to 5 of the fused list reach the language model.</figcaption>
+</figure>
+
+<h2><span>4</span>Evaluation</h2>
+<figure class="chart">
+<svg viewBox="0 0 760 210" width="100%">
+<g font-size="14" fill="#111">
+<text x="0" y="30">BM25 (hand-written)</text><text x="0" y="68">Semantic, bge-large</text><text x="0" y="106" font-weight="700">Hybrid, this system</text><text x="0" y="144">Semantic, Qwen3-0.6B</text><text x="0" y="182">Hybrid + reranker</text></g>
+<g transform="translate(180,0)">
+<line x1="0" y1="8" x2="0" y2="196" stroke="#111"/>
+<g stroke="#e3e3e3"><line x1="125" y1="8" x2="125" y2="196"/><line x1="250" y1="8" x2="250" y2="196"/><line x1="375" y1="8" x2="375" y2="196"/><line x1="500" y1="8" x2="500" y2="196"/></g>
+<rect class="bar" x="0" y="18" width="309" height="16" fill="#9aa3b5"/><rect class="bar" x="0" y="56" width="369" height="16" fill="#9aa3b5" style="transition-delay:.1s"/>
+<rect class="bar" x="0" y="94" width="356" height="16" fill="#1f3f8f" style="transition-delay:.2s"/><rect class="bar" x="0" y="132" width="404" height="16" fill="#9aa3b5" style="transition-delay:.3s"/>
+<rect class="bar" x="0" y="170" width="407" height="16" fill="#9aa3b5" style="transition-delay:.4s"/>
+<g class="whisk" stroke="#111"><path d="M257 26H360M257 22v8M360 22v8"/><path d="M322 64H415M322 60v8M415 60v8"/><path d="M306 102H403M306 98v8M403 98v8"/><path d="M361 140H443M361 136v8M443 136v8"/></g>
+<g font-size="13" fill="#111"><text x="545" y="31">0.618</text><text x="545" y="69">0.738</text><text x="545" y="107" font-weight="700">0.712</text><text x="545" y="145">0.808</text><text x="545" y="183">0.815</text></g>
+<g font-size="11" fill="#777"><text x="-3" y="208">0</text><text x="118" y="208">0.25</text><text x="243" y="208">0.5</text><text x="368" y="208">0.75</text><text x="496" y="208">1.0</text></g>
+</g></svg>
+<figcaption><b>Figure 1.</b> nDCG@10 on 56 held-out questions with 95% bootstrap intervals. The system and the four comparisons
+were fixed before the test split was scored. Dense Qwen3 led on test although hybrid led on the 37-question dev split; we report the
+system as chosen on dev.</figcaption>
+</figure>
+
+<div class="notes">
+<p><sup>2</sup> PostgreSQL 19, §5.10 Row Security Policies. <q>Policies are created using the CREATE POLICY command&hellip;</q></p>
+<p><sup>3</sup> PostgreSQL 19, §5.10 Row Security Policies. <q>In a SELECT command, these two policies are combined using OR&hellip;</q></p>
+<p style="color:#999">Passages 1, 4 and 5 were supplied to the model but not cited.</p>
+</div>
+</div>
+<div class="mk">C · Research paper · mockup</div>
+<script>
+(function(){const R=matchMedia('(prefers-reduced-motion: reduce)').matches,W=m=>new Promise(r=>setTimeout(r,R?0:m));
+const ps=[...document.querySelectorAll('.ans p')];
+ps.forEach(p=>{[...p.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)});c.replaceWith(f)}else c.classList.add('w')})});
+const io=(el,fn)=>new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){fn();o.disconnect()}}),{threshold:.2}).observe(el);
+io(document.querySelector('.ans'),async()=>{await W(700);for(const[i,p]of ps.entries()){for(const w of p.querySelectorAll('.w')){w.classList.add('on');await W(32)}if(i===0){document.querySelector('pre').classList.add('on');await W(500)}}});
+io(document.querySelector('.trace'),async()=>{const rows=[...document.querySelectorAll('.trace tbody tr')];for(let c=0;c<6;c+=2)for(const r of rows){r.children[c].classList.add('on');r.children[c+1].classList.add('on');await W(45)}});
+io(document.querySelector('.chart'),()=>document.querySelector('.chart').classList.add('on'));
+io(document.querySelector('.notes'),async()=>{for(const p of document.querySelectorAll('.notes p')){p.classList.add('on');await W(200)}});})();
+</script></body></html>

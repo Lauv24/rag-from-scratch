@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+.env
+data/raw/
+data/processed/
+data/eval/scifact/
+indexes/
+*.npy
+*.npz
+data/eval/scifact_dl/
+*.log
+results/embed_queue_stdout.txt
+results/embed_queue_stderr.txt
+.venv/

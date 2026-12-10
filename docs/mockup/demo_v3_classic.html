@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Documentation Search: mockup v3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --paper:#f7f4ee; --card:#fffdf9; --ink:#1d1b18; --soft:#5e5a52; --faint:#8f897d; --rule:#ddd6c9; --rule2:#e9e3d8;
+  --accent:#7a2e2e; --accentbg:#f3e7e3; --green:#2f5d4e; --greenbg:#e6efe9; --code:#f1ede5;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans: "Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;
+  --mono: "Cascadia Code",Consolas,"SF Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans)}
+a{color:var(--accent)}
+header{border-bottom:1px solid var(--rule);background:var(--paper)}
+.bar{max-width:1240px;margin:0 auto;padding:18px 36px;display:flex;align-items:baseline;gap:40px}
+.mark{font-family:var(--serif);font-size:21px;letter-spacing:.2px}
+.mark em{font-style:italic;color:var(--accent)}
+nav{display:flex;gap:28px;font-size:14px}
+nav span{color:var(--soft);padding-bottom:4px;cursor:pointer}
+nav span.on{color:var(--ink);border-bottom:1.5px solid var(--ink)}
+.meta{margin-left:auto;font-size:13px;color:var(--soft);display:flex;gap:22px}
+.meta b{font-weight:600;color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:44px 36px 70px}
+.intro{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;align-items:end;padding-bottom:30px;border-bottom:1px solid var(--rule)}
+.kicker{font-size:11.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.12;margin:0 0 14px;letter-spacing:-.4px}
+.lede{color:var(--soft);font-size:16px;max-width:620px;margin:0}
+.figures{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.fig{padding:14px 0 12px;border-bottom:1px solid var(--rule)}
+.fig:nth-child(odd){padding-right:18px;border-right:1px solid var(--rule)} .fig:nth-child(even){padding-left:18px}
+.fig b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1}
+.fig small{color:var(--soft);font-size:12.5px}
+.query{margin:34px 0 10px;display:flex;align-items:stretch;border:1px solid var(--ink);background:var(--card)}
+.query input{flex:1;border:0;background:transparent;padding:16px 18px;font:17px var(--serif);color:var(--ink);outline:none}
+.mode{display:flex;border-left:1px solid var(--rule);font-size:13px}
+.mode span{padding:0 16px;display:flex;align-items:center;color:var(--soft);cursor:pointer}
+.mode span.on{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.go{background:var(--ink);color:var(--paper);border:0;padding:0 30px;font:600 14px var(--sans);letter-spacing:.4px;cursor:pointer}
+.examples{font-size:13.5px;color:var(--soft);margin-bottom:40px}
+.examples span{color:var(--ink);border-bottom:1px solid var(--rule);margin:0 4px;cursor:pointer;white-space:nowrap}
+.examples span.out{color:var(--soft);font-style:italic}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:56px}
+.label{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:18px;display:flex;justify-content:space-between}
+.label i{font-style:normal;letter-spacing:.3px;text-transform:none;color:var(--green)}
+.answer{font-family:var(--serif);font-size:17.5px;line-height:1.65;position:relative}
+.answer p{margin:0 0 16px}
+code{font-family:var(--mono);font-size:13.5px;background:var(--code);padding:1px 5px}
+pre{font-family:var(--mono);font-size:13.5px;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);padding:14px 18px;margin:0 0 18px;line-height:1.55}
+pre .k{color:var(--accent)}
+sup.c{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--accent);margin-left:1px;cursor:pointer}
+sup.c.active{background:var(--accentbg);padding:1px 4px}
+.note{position:absolute;right:-10px;top:58px;width:300px;background:var(--card);border:1px solid var(--rule);border-top:2px solid var(--accent);padding:12px 14px;font:13px/1.5 var(--sans);color:var(--soft);box-shadow:0 8px 24px rgba(40,30,10,.08)}
+.note .t{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.note q{color:var(--ink);quotes:none;background:linear-gradient(transparent 60%, #efe2c4 60%)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:6px 0 34px}
+.facts div{padding:12px 0;font-size:12px;color:var(--soft)} .facts div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.facts b{display:block;font-family:var(--serif);font-weight:400;color:var(--ink);font-size:21px}
+ol.src{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.src li{padding:12px 0;border-bottom:1px solid var(--rule2);display:grid;grid-template-columns:28px 1fr auto;gap:6px 10px}
+ol.src .n{font-family:var(--serif);color:var(--accent);font-size:16px}
+ol.src .h{font-weight:600;font-size:14px}
+ol.src .h small{font-weight:400;color:var(--faint);margin-left:6px}
+ol.src .st{font-size:11.5px;color:var(--green);letter-spacing:.5px}
+ol.src .st.no{color:var(--faint)}
+ol.src p{grid-column:2/4;margin:0;color:var(--soft);font-size:13.5px}
+.trace{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.trace h4{margin:0 0 4px;font:600 13px var(--sans)}
+.trace .sub{font-size:11.5px;color:var(--faint);margin-bottom:10px}
+.trace ol{margin:0;padding:0;list-style:none;font-size:12.8px}
+.trace li{display:flex;gap:9px;padding:5px 0;border-bottom:1px solid var(--rule2);white-space:nowrap;overflow:hidden}
+.trace li b{width:14px;font-weight:400;color:var(--faint);font-family:var(--serif)}
+.trace li span{overflow:hidden;text-overflow:ellipsis}
+.trace li.hit{color:var(--green);font-weight:600}
+.trace li.hit b{color:var(--green)}
+.trace li.cut{opacity:.42}
+.cutline{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);border-top:1px dashed var(--faint);padding-top:3px;margin-top:-1px}
+.why{margin:18px 0 38px;font-family:var(--serif);font-size:15.5px;color:var(--soft);border-left:2px solid var(--green);padding:2px 0 2px 16px}
+.why b{color:var(--ink);font-weight:600}
+.chart .row{display:grid;grid-template-columns:170px 1fr 46px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.chart .row.me{font-weight:600}
+.chart .t{position:relative;height:10px;background:var(--rule2)}
+.chart .f{position:absolute;left:0;top:0;bottom:0;background:#b9ad98}
+.chart .row.me .f{background:var(--accent)}
+.chart .ci{position:absolute;top:-4px;bottom:-4px;border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.chart .ci::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink)}
+.chart .v{text-align:right;font-family:var(--serif);font-size:15px}
+.cap{font-size:12px;color:var(--faint);margin-top:10px}
+footer{max-width:1240px;margin:0 auto;padding:22px 36px 40px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--faint);display:flex;justify-content:space-between}
+.mock{position:fixed;right:16px;bottom:14px;font-size:11.5px;color:var(--soft);background:var(--card);border:1px solid var(--rule);padding:5px 10px}
+
+/* ---- motion ---- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes caret{50%{opacity:0}}
+@keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
+.anim .rise{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.anim .d1{animation-delay:.05s}.anim .d2{animation-delay:.18s}.anim .d3{animation-delay:.31s}.anim .d4{animation-delay:.44s}.anim .d5{animation-delay:.57s}
+.anim .fig{opacity:0;animation:rise .7s ease forwards}
+.anim .fig:nth-child(1){animation-delay:.35s}.anim .fig:nth-child(2){animation-delay:.45s}.anim .fig:nth-child(3){animation-delay:.55s}.anim .fig:nth-child(4){animation-delay:.65s}
+nav span{position:relative;transition:color .25s}
+nav span::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+nav span:hover::after{transform:scaleX(1)} nav span.on{border-bottom:0} nav span.on::after{transform:scaleX(1)}
+.go{transition:background .25s, letter-spacing .25s}.go:hover{background:var(--accent);letter-spacing:.8px}
+.query{transition:box-shadow .3s}.query:focus-within{box-shadow:0 0 0 4px rgba(122,46,46,.08)}
+.examples span{transition:border-color .25s,color .25s}.examples span:hover{border-color:var(--accent);color:var(--accent)}
+.answer .w{opacity:0;transition:opacity .35s ease}.answer .w.on{opacity:1}
+.answer pre{opacity:0;transform:translateY(6px);transition:opacity .6s ease, transform .6s ease}.answer pre.on{opacity:1;transform:none}
+.caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:caret 1s steps(1) infinite}
+sup.c{opacity:0;transition:opacity .4s, background .3s}sup.c.on{opacity:1}
+.note{opacity:0;transform:translateY(8px);transition:opacity .7s ease, transform .7s ease}.note.on{opacity:1;transform:none}
+.note q{background:linear-gradient(transparent 60%, #efe2c4 60%) no-repeat;background-size:0 100%}
+.note.on q{animation:sweep 1.1s .5s ease forwards}
+.facts b{transition:color .3s}
+.trace li{opacity:0}.trace li.on{animation:slidein .45s ease forwards}
+.trace li.hit.on{animation:slidein .45s ease forwards, hitglow 1.6s .3s ease}
+@keyframes hitglow{0%{background:transparent}30%{background:var(--greenbg)}100%{background:transparent}}
+.why{opacity:0;transition:opacity .9s ease}.why.on{opacity:1}
+.chart .f,.chart .ci{transform:scaleX(0);transform-origin:left}
+.chart.on .f{animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+.chart.on .ci{animation:fade .5s ease forwards;transform:none;opacity:0}
+.chart.on .row:nth-child(2) .f{animation-delay:.1s}.chart.on .row:nth-child(3) .f{animation-delay:.2s}
+.chart.on .row:nth-child(4) .f{animation-delay:.3s}.chart.on .row:nth-child(5) .f{animation-delay:.4s}
+.chart.on .ci{animation-delay:1.1s}
+ol.src li{transition:background .3s, padding-left .3s}ol.src li:hover{background:var(--card);padding-left:8px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}
+  .anim .rise,.anim .fig,.answer .w,.answer pre,sup.c,.note,.trace li,.why{opacity:1!important;transform:none!important}
+  .chart .f,.chart .ci{transform:none!important}.caret{display:none}}
+</style>
+</head>
+<body class="anim">
+<header><div class="bar">
+  <div class="mark">Documentation <em>Search</em></div>
+  <nav><span class="on">Ask</span><span>Retrieval</span><span>Evaluation</span><span>Your PDF</span></nav>
+  <div class="meta"><span>Model <b>Qwen3.8-27B</b> (available)</span><span>Source on GitHub</span></div>
+</div></header>
+
+<main>
+  <section class="intro">
+    <div>
+      <div class="kicker rise d1">Retrieval-augmented generation, built from first principles</div>
+      <h1 class="rise d2">Ask the pandas and PostgreSQL documentation</h1>
+      <p class="lede rise d3">Keyword search, semantic search and rank fusion written by hand, measured on 101 labelled questions.
+        Every answer cites the passages it relies on, or says plainly that the documentation does not cover it.</p>
+    </div>
+    <div class="figures">
+      <div class="fig"><b>0.712</b><small>nDCG@10 on 56 held-out questions</small></div>
+      <div class="fig"><b>+0.094</b><small>over keyword search alone, p = 0.001</small></div>
+      <div class="fig"><b>2,002</b><small>passages from 168 documentation pages</small></div>
+      <div class="fig"><b>250 ms</b><small>retrieval on a laptop CPU</small></div>
+    </div>
+  </section>
+
+  <div class="query rise d4">
+    <input value="How can I make sure each sales rep only sees their own rows in a shared table?">
+    <div class="mode"><span class="on">Hybrid</span><span>Keyword</span><span>Semantic</span></div>
+    <button class="go">Search</button>
+  </div>
+  <div class="examples rise d5">Try:
+    <span>working hours that skip public holidays</span> ·
+    <span>ORDER BY inside a UNION</span> ·
+    <span>Int64 versus int64</span> ·
+    <span>insert or update a row</span> ·
+    <span class="out">a Power BI dashboard (not in the docs)</span>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="label">Answer <i>Grounded in 2 of 5 passages</i></div>
+      <div class="answer">
+        <p>Enable <em>row-level security</em> on the table, then add a policy whose <code>USING</code> clause only matches
+          the rows that belong to the current user.<sup class="c active">2</sup><sup class="c">3</sup></p>
+        <pre><span class="k">ALTER TABLE</span> sales <span class="k">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="k">CREATE POLICY</span> rep_own_rows <span class="k">ON</span> sales
+    <span class="k">USING</span> (rep_name = current_user);</pre>
+        <p>Each <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> a representative runs will then see only the
+          rows where <code>rep_name</code> matches their own database user.<sup class="c">2</sup></p>
+        <div class="note"><div class="t">Passage 2 · Row Security Policies</div>
+          Policies are created using the CREATE POLICY command&hellip; <q>rows for which the expression does not return
+          true will not be visible</q> to the user.</div>
+      </div>
+      <div class="facts">
+        <div>Retrieval<b>251 ms</b></div><div>Generation<b>1.4 s</b></div><div>Passages cited<b>2 of 5</b></div><div>Served by<b>qwen3.8-27b</b></div>
+      </div>
+
+      <div class="label">Passages given to the model</div>
+      <ol class="src">
+        <li><span class="n">1</span><span class="h">Row Security Policies <small>PostgreSQL 19, §5.10</small></span><span class="st no">not cited</span>
+          <p>An administrator connecting over a network will not see any records, due to the restrictive policy&hellip;</p></li>
+        <li><span class="n">2</span><span class="h">Row Security Policies <small>PostgreSQL 19, §5.10</small></span><span class="st">cited</span>
+          <p>Enabling and disabling row security, as well as adding policies to a table, is always the privilege of the table owner only&hellip;</p></li>
+        <li><span class="n">3</span><span class="h">Row Security Policies <small>PostgreSQL 19, §5.10</small></span><span class="st">cited</span>
+          <p>In a SELECT command, these two policies are combined using OR&hellip;</p></li>
+        <li><span class="n">4</span><span class="h">Privileges <small>PostgreSQL 19, §5.9</small></span><span class="st no">not cited</span></li>
+        <li><span class="n">5</span><span class="h">INSERT, Examples <small>PostgreSQL 19, SQL commands</small></span><span class="st no">not cited</span></li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="label">How the passages were found</div>
+      <div class="trace">
+        <div><h4>Keyword (BM25)</h4><div class="sub">written by hand, under 1 ms</div><ol>
+          <li><b>1</b><span>Aggregate Functions</span></li><li><b>2</b><span>GROUP BY and HAVING</span></li>
+          <li><b>3</b><span>COPY, Parameters</span></li><li><b>4</b><span>Window Functions</span></li>
+          <li><b>5</b><span>Populating a Database</span></li><li><b>6</b><span>Temporary Tables</span></li>
+          <li><b>7</b><span>GROUP BY and HAVING</span></li><li><b>8</b><span>Privileges</span></li>
+          <li class="hit"><b>9</b><span>Row Security Policies</span></li></ol></div>
+        <div><h4>Semantic (bge-large)</h4><div class="sub">embeddings, 224 ms</div><ol>
+          <li class="hit"><b>1</b><span>Row Security Policies</span></li><li class="hit"><b>2</b><span>Row Security Policies</span></li>
+          <li class="hit"><b>3</b><span>Row Security Policies</span></li><li class="hit"><b>4</b><span>Row Security Policies</span></li>
+          <li class="hit"><b>5</b><span>Row Security Policies</span></li><li class="hit"><b>6</b><span>Row Security Policies</span></li>
+          <li><b>7</b><span>INSERT, Examples</span></li><li><b>8</b><span>SELECT, Locking Clause</span></li>
+          <li><b>9</b><span>COPY, Notes</span></li></ol></div>
+        <div><h4>Fused (RRF, k = 60)</h4><div class="sub">top five go to the model</div><ol>
+          <li class="hit"><b>1</b><span>Row Security Policies</span></li><li class="hit"><b>2</b><span>Row Security Policies</span></li>
+          <li class="hit"><b>3</b><span>Row Security Policies</span></li><li><b>4</b><span>Privileges</span></li>
+          <li><b>5</b><span>INSERT, Examples</span></li>
+          <li class="cut"><b>6</b><span>GROUP BY and HAVING</span></li><li class="cut"><b>7</b><span>Index-Only Scans</span></li>
+          <li class="cut"><b>8</b><span>GROUP BY and HAVING</span></li><li class="cut hit"><b>9</b><span>Row Security Policies</span></li></ol></div>
+      </div>
+      <p class="why">The question speaks of <b>sales reps seeing their own rows</b>; the documentation speaks of
+        <b>row security policies</b>. Keyword search cannot bridge that gap and ranks the right page ninth. The embedding
+        model matches the meaning and ranks it first, and fusion keeps it there.</p>
+
+      <div class="label">Measured on 56 held-out questions</div>
+      <div class="chart">
+        <div class="row"><span>Keyword (BM25)</span><div class="t"><div class="f" style="width:61.8%"></div><div class="ci" style="left:51.4%;width:20.5%"></div></div><span class="v">0.618</span></div>
+        <div class="row"><span>Semantic, bge-large</span><div class="t"><div class="f" style="width:73.8%"></div><div class="ci" style="left:64.5%;width:18.6%"></div></div><span class="v">0.738</span></div>
+        <div class="row me"><span>Hybrid, this system</span><div class="t"><div class="f" style="width:71.2%"></div><div class="ci" style="left:61.3%;width:19.4%"></div></div><span class="v">0.712</span></div>
+        <div class="row"><span>Semantic, Qwen3-0.6B</span><div class="t"><div class="f" style="width:80.8%"></div><div class="ci" style="left:72.2%;width:16.4%"></div></div><span class="v">0.808</span></div>
+        <div class="row"><span>Hybrid with reranker</span><div class="t"><div class="f" style="width:81.5%"></div></div><span class="v">0.815</span></div>
+      </div>
+      <div class="cap">nDCG@10 with 95% bootstrap intervals. The system and comparisons were fixed before the test
+        questions were scored; see the Evaluation page for the protocol and every table.</div>
+    </div>
+  </div>
+</main>
+<footer><span>Retrieval runs locally; only the final answer calls a language model.</span><span>pandas documentation, BSD-3 &nbsp;·&nbsp; PostgreSQL documentation, PostgreSQL Licence</span></footer>
+<div class="mock">Mockup with real retrieval results for one question</div>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  // split answer paragraphs into words for a written-out reveal
+  const ans = document.querySelector('.answer');
+  const paras = [...ans.querySelectorAll('p')];
+  paras.forEach(p => {
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(tok => {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); return; }
+          const s = document.createElement('span'); s.className = 'w'; s.textContent = tok; frag.appendChild(s);
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1 && c.tagName !== 'SUP') {
+        if (c.tagName === 'CODE' || c.tagName === 'EM') c.classList.add('w'); else walk(c);
+      }
+    });
+    walk(p);
+  });
+  const caret = document.createElement('span'); caret.className = 'caret';
+  async function run(){
+    await wait(900);
+    // trace: three lists fill in, left to right
+    const cols = [...document.querySelectorAll('.trace ol')];
+    (async () => {
+      for (const ol of cols) {
+        for (const li of ol.children) { li.classList.add('on'); await wait(55); }
+        await wait(120);
+      }
+      document.querySelector('.why').classList.add('on');
+    })();
+    // answer: words appear like streamed text
+    const pre = ans.querySelector('pre');
+    for (const [i, p] of paras.entries()) {
+      p.appendChild(caret);
+      for (const w of p.querySelectorAll('.w')) { w.classList.add('on'); await wait(38); }
+      p.querySelectorAll('sup.c').forEach(s => s.classList.add('on'));
+      if (i === 0) { await wait(200); pre.classList.add('on'); await wait(500); }
+    }
+    caret.remove();
+    await wait(300);
+    document.querySelector('.note').classList.add('on');
+  }
+  // bars grow when the chart scrolls into view
+  const chart = document.querySelector('.chart');
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { chart.classList.add('on'); o.disconnect(); } }),
+    {threshold: .3}).observe(chart);
+  run();
+})();
+</script>
+</body>
+</html>

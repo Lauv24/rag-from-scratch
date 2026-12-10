@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Documentation Search · RAG from scratch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ask the pandas and PostgreSQL documentation. Hand-written BM25, vector search and rank fusion, measured on 101 labelled questions.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><div class="hb">
+  <div class="mark">Documentation <em>Search</em></div>
+  <div class="tabs" id="tabs"><div class="pill"></div>
+    <button class="on" data-p="ask">Ask <kbd>1</kbd></button>
+    <button data-p="eval">Evaluation <kbd>2</kbd></button>
+    <button data-p="pdf">Your PDF <kbd>3</kbd></button>
+  </div>
+  <div class="hr">
+    <span>pandas 3.1 · PostgreSQL 19</span>
+    <div class="model" id="model">
+      <button id="mbtn" aria-haspopup="true"><span class="dot off" id="mdot"></span><span id="mname">Checking models…</span><span id="mprov" style="color:var(--faint)"></span></button>
+      <div class="menu" id="menu">
+        <div class="h">Answer model · status checked on load</div>
+        <div id="mlist"></div>
+        <div class="ft">Retrieval always runs locally. Only the answer step calls a model. <a href="#" id="mrefresh" style="color:var(--accent)">Check again</a></div>
+      </div>
+    </div>
+  </div>
+</div><div class="loading-bar"></div></header>
+
+<main>
+<!-- ======================= ASK ======================= -->
+<section class="page on" id="ask">
+  <div class="hero">
+    <div class="num">01</div>
+    <div>
+      <div class="kick">Retrieval-augmented generation, built from first principles</div>
+      <h1><span class="ln"><i>Ask the pandas and</i></span><span class="ln"><i>PostgreSQL docs, and see</i></span><span class="ln"><i><em>how</em> it finds the answer.</i></span></h1>
+    </div>
+    <p class="lede">Keyword search, semantic search and rank fusion are written by hand and measured on 101 labelled questions.
+      Every answer cites the passages it relies on, or says plainly that the documentation does not cover it.</p>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>0.712</b><small>nDCG@10 on 56 held-out questions</small></div>
+    <div class="fig r"><b>+0.094</b><small>over keyword search alone, p = 0.001</small></div>
+    <div class="fig"><b>2,002</b><small>passages from 168 documentation pages</small></div>
+    <div class="fig"><b id="figms">&mdash;</b><small>retrieval time for your last question, on this CPU</small></div>
+  </div>
+
+  <form class="query" id="qform" autocomplete="off">
+    <input id="qin" maxlength="500" placeholder="Ask a question about pandas or PostgreSQL" value="How can I make sure each sales rep only sees their own rows in a shared table?">
+    <div class="mode" id="modes"><button type="button" class="on" data-m="hybrid">Hybrid</button><button type="button" data-m="bm25">Keyword</button><button type="button" data-m="dense">Semantic</button></div>
+    <button class="run" id="runbtn" type="submit">Run <kbd>↵</kbd></button>
+  </form>
+  <div class="status-line" id="status"></div>
+  <div class="examples" id="examples">Try:
+    <button type="button">How do I add working hours to a timestamp while skipping US public holidays?</button>
+    <button type="button">If I put ORDER BY and LIMIT after the second query of a UNION, does it apply only to that query?</button>
+    <button type="button">What's the difference between dtype 'Int64' and 'int64' in pandas?</button>
+    <button type="button">How do I insert a row but do something else if it already exists?</button>
+    <button type="button" class="out">How do I build a dashboard in Power BI from a PostgreSQL table?</button>
+  </div>
+
+  <div class="sec"><span>02</span><span>From question to answer</span><span>each stage runs in turn</span></div>
+  <div class="nb" id="nb">
+
+    <div class="cell" id="c1"><div class="gut">[1]</div><div class="box">
+      <div class="ch"><b>Question</b><span class="state"><i class="spin"></i><span class="st">waiting</span></span></div>
+      <div class="out"><div><div class="pad"><div class="q" id="qshow"></div></div></div></div>
+    </div></div>
+
+    <div class="cell" id="c2"><div class="gut">[2]</div><div class="box">
+      <div class="ch"><b>Read the question as keywords</b><span class="state"><i class="spin"></i><span class="st">waiting</span></span><span class="meta">tokenizer, written by hand</span></div>
+      <div class="code"><span class="k">tokens</span> = tokenize(question)   <span class="c"># lowercase, drop stopwords, light stemming</span></div>
+      <div class="out"><div><div class="pad">
+        <div class="toks" id="toks"></div>
+        <div class="cap" id="tokcap"></div>
+      </div></div></div>
+    </div></div>
+
+    <div class="cell" id="c3"><div class="gut">[3]</div><div class="box">
+      <div class="ch"><b>Search three ways</b><span class="state"><i class="spin"></i><span class="st">waiting</span></span><span class="meta" id="ms3"></span></div>
+      <div class="code"><span class="k">keyword</span>  = bm25.search(tokens, k=<span class="n">100</span>)                 <span class="c"># k1 1.2, b 0.75, Lucene idf</span>
+<span class="k">semantic</span> = index.search(embed(question), k=<span class="n">100</span>)        <span class="c"># 1,024-dim vectors, cosine</span>
+<span class="k">fused</span>    = rrf([keyword, semantic], k=<span class="n">60</span>)            <span class="c"># sum of 1 / (60 + rank)</span></div>
+      <div class="out"><div><div class="pad">
+        <div class="three">
+          <div><h4>Keyword (BM25)</h4><div class="sub" id="sub-bm25">matches words</div><ol class="rk" id="rk-bm25"></ol></div>
+          <div><h4>Semantic (bge-large)</h4><div class="sub" id="sub-dense">matches meaning</div><ol class="rk" id="rk-dense"></ol></div>
+          <div><h4>Fused (RRF, k = 60)</h4><div class="sub" id="sub-fused">combines both</div><ol class="rk" id="rk-fused"></ol></div>
+        </div>
+        <div class="cap" id="cap3"></div>
+      </div></div></div>
+    </div></div>
+
+    <div class="cell" id="c4"><div class="gut">[4]</div><div class="box">
+      <div class="ch"><b>Build the prompt</b><span class="state"><i class="spin"></i><span class="st">waiting</span></span><span class="meta">the model sees only these five passages</span></div>
+      <div class="out"><div><div class="pad"><div class="prompt" id="prompt"></div></div></div></div>
+    </div></div>
+
+    <div class="cell" id="c5"><div class="gut">[5]</div><div class="box">
+      <div class="ch"><b>Answer</b><span class="state"><i class="spin"></i><span class="st">waiting</span></span><span class="meta" id="ms5"></span></div>
+      <div class="out"><div><div class="pad">
+        <div class="answer">
+          <div>
+            <div class="ans" id="ans"></div>
+            <div class="facts" id="facts"></div>
+            <div class="fn" id="fn"></div>
+          </div>
+          <div class="margin"><div class="peek" id="peek"><div class="t" id="peekt"></div><p id="peekp"></p><div class="why" id="peekwhy"></div><a id="peeka" target="_blank" rel="noopener">Open in the documentation</a></div></div>
+        </div>
+      </div></div></div>
+    </div></div>
+  </div>
+
+  <div class="sec"><span>03</span><span>How good is this in general?</span><span><span class="link" data-go="eval">Read the full evaluation</span></span></div>
+  <div class="nb"><div></div>
+    <div class="bars" id="bars1">
+      <div class="row"><span>Keyword search (BM25)</span><div class="t"><div class="f" style="width:61.8%"></div><div class="ci" style="left:51.4%;width:20.5%"></div></div><span class="v">0.618</span></div>
+      <div class="row"><span>Semantic, bge-large</span><div class="t"><div class="f" style="width:73.8%"></div><div class="ci" style="left:64.5%;width:18.6%"></div></div><span class="v">0.738</span></div>
+      <div class="row me"><span>Hybrid, this system</span><div class="t"><div class="f" style="width:71.2%"></div><div class="ci" style="left:61.3%;width:19.4%"></div></div><span class="v">0.712</span></div>
+      <div class="row"><span>Semantic, Qwen3-0.6B</span><div class="t"><div class="f" style="width:80.8%"></div><div class="ci" style="left:72.2%;width:16.4%"></div></div><span class="v">0.808</span></div>
+      <div class="row"><span>Hybrid with reranker</span><div class="t"><div class="f" style="width:81.5%"></div></div><span class="v">0.815</span></div>
+      <div class="cap" style="font-size:13px">nDCG@10 on 56 held-out questions, with 95% bootstrap intervals. Settings were fixed before these questions were scored.</div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="eval">
+  <article class="paper">
+    <h2>Hand-Built Hybrid Retrieval over the pandas and PostgreSQL Documentation</h2>
+    <div class="by">Evaluation report · test split scored once under a pre-registered protocol · December 2026</div>
+    <p class="abs"><b>Abstract.</b> Keyword search (BM25), heading-aware chunking, a vector index and reciprocal rank fusion were written
+      from first principles over 2,002 passages from 168 documentation pages. On 56 held-out questions, hybrid retrieval reaches nDCG@10
+      of 0.712 against 0.618 for keyword search alone (+0.094, 95% CI [+0.035, +0.155], p = 0.001). A cross-encoder reranker adds a further
+      +0.103 (p = 0.008) at about two minutes per question on a laptop CPU.</p>
+
+    <h3><span>1</span>Retrieval on the test split</h3>
+    <table class="t" id="t1"><thead><tr><th>System</th><th class="r">R@1</th><th class="r">R@5</th><th class="r">R@10</th><th class="r">MRR@10</th><th class="r">nDCG@10</th><th class="r">ms / query</th></tr></thead><tbody>
+      <tr><td>Keyword, BM25 (hand-written)</td><td class="r">0.446</td><td class="r">0.696</td><td class="r">0.786</td><td class="r">0.569</td><td class="r">0.618</td><td class="r">&lt; 1</td></tr>
+      <tr><td>Semantic, bge-large</td><td class="r">0.598</td><td class="r">0.804</td><td class="r">0.866</td><td class="r">0.702</td><td class="r">0.738</td><td class="r">224</td></tr>
+      <tr class="me"><td>Hybrid, BM25 + bge-large (shipped)</td><td class="r">0.571</td><td class="r">0.777</td><td class="r">0.839</td><td class="r">0.673</td><td class="r">0.712</td><td class="r">182</td></tr>
+      <tr><td>Semantic, Qwen3-Embedding-0.6B</td><td class="r">0.679</td><td class="r">0.884</td><td class="r">0.902</td><td class="r">0.785</td><td class="r">0.808</td><td class="r">488</td></tr>
+      <tr><td>Hybrid, BM25 + Qwen3</td><td class="r">0.589</td><td class="r">0.795</td><td class="r">0.848</td><td class="r">0.698</td><td class="r">0.729</td><td class="r">415</td></tr>
+      <tr><td>Hybrid + bge-reranker-v2-m3 (top 30)</td><td class="r">0.741</td><td class="r">0.821</td><td class="r">–</td><td class="r">0.798</td><td class="r">0.815</td><td class="r">~116,000</td></tr>
+    </tbody></table>
+    <figure>
+      <div class="bars" id="bars2">
+        <div class="row"><span>Keyword, BM25</span><div class="t"><div class="f" style="width:61.8%"></div><div class="ci" style="left:51.4%;width:20.5%"></div></div><span class="v">0.618</span></div>
+        <div class="row"><span>Semantic, bge-large</span><div class="t"><div class="f" style="width:73.8%"></div><div class="ci" style="left:64.5%;width:18.6%"></div></div><span class="v">0.738</span></div>
+        <div class="row me"><span>Hybrid (shipped)</span><div class="t"><div class="f" style="width:71.2%"></div><div class="ci" style="left:61.3%;width:19.4%"></div></div><span class="v">0.712</span></div>
+        <div class="row"><span>Semantic, Qwen3-0.6B</span><div class="t"><div class="f" style="width:80.8%"></div><div class="ci" style="left:72.2%;width:16.4%"></div></div><span class="v">0.808</span></div>
+        <div class="row"><span>Hybrid + reranker</span><div class="t"><div class="f" style="width:81.5%"></div></div><span class="v">0.815</span></div>
+      </div>
+      <figcaption><b>Figure 1.</b> nDCG@10 on 56 held-out questions with 95% percentile-bootstrap intervals (whiskers).</figcaption>
+    </figure>
+
+    <h3><span>2</span>Pre-registered comparisons</h3>
+    <p>Four comparisons were written down before the test split was scored. Differences are paired bootstraps with 10,000 resamples.</p>
+    <table class="t" id="t2"><thead><tr><th>Comparison</th><th class="r">nDCG@10 diff</th><th class="r">95% CI</th><th class="r">p</th><th>Verdict</th></tr></thead><tbody>
+      <tr><td>Hybrid vs keyword alone</td><td class="r">+0.094</td><td class="r">[+0.035, +0.155]</td><td class="r">0.001</td><td class="ok">supported</td></tr>
+      <tr><td>Hybrid vs semantic alone</td><td class="r">−0.026</td><td class="r">[−0.107, +0.047]</td><td class="r">0.53</td><td class="no">no difference shown</td></tr>
+      <tr><td>Hybrid with Qwen3 vs with bge-large</td><td class="r">+0.017</td><td class="r">[−0.030, +0.066]</td><td class="r">0.48</td><td class="no">no difference shown</td></tr>
+      <tr><td>Adding the reranker</td><td class="r">+0.103</td><td class="r">[+0.024, +0.184]</td><td class="r">0.008</td><td class="ok">supported</td></tr>
+    </tbody></table>
+
+    <h3><span>3</span>What the development split got wrong</h3>
+    <table class="t" id="t3"><thead><tr><th>System</th><th class="r">Dev nDCG@10 (37 questions)</th><th class="r">Test nDCG@10 (56)</th></tr></thead><tbody>
+      <tr><td>Keyword, BM25</td><td class="r">0.650</td><td class="r">0.618</td></tr>
+      <tr><td>Semantic, bge-large</td><td class="r">0.675</td><td class="r">0.738</td></tr>
+      <tr class="me"><td>Hybrid, BM25 + bge-large</td><td class="r">0.750 (best on dev)</td><td class="r">0.712</td></tr>
+      <tr><td>Semantic, Qwen3-0.6B</td><td class="r">0.720</td><td class="r">0.808 (best on test)</td></tr>
+      <tr><td>Hybrid + reranker</td><td class="r">0.773 (not significant)</td><td class="r">0.815 (significant)</td></tr>
+    </tbody></table>
+    <p style="margin-top:12px">Thirty-seven development questions could not separate systems that differ by a few hundredths, and their intervals
+      said so at the time. The shipped system is the one chosen on development data; it was not switched after seeing the test results.</p>
+
+    <h3><span>4</span>Answer quality</h3>
+    <p>Answers are graded by a judge model from a different family than the generator, for correctness and for faithfulness to the
+      passages. Refusals are scored by rule.</p>
+    <table class="t" id="t4"><thead><tr><th></th><th class="r">Qwen3.8-27B<br><small>test: 56 answerable, 5 not</small></th><th class="r">Qwen3.8-27B<br><small>development: 37 + 3</small></th><th class="r">Gemini 3.1 Flash-Lite<br><small>development: 37 + 3</small></th></tr></thead><tbody>
+      <tr><td>Fully correct</td><td class="r"><b>82%</b> [71, 93]</td><td class="r">89%</td><td class="r">89%</td></tr>
+      <tr><td>Faithful to the passages (answers that are not refusals)</td><td class="r">48 / 49</td><td class="r">34 / 35</td><td class="r">34 / 35</td></tr>
+      <tr><td>Refused although answerable</td><td class="r">7 / 56</td><td class="r">2 / 37</td><td class="r">2 / 37</td></tr>
+      <tr><td>Refused when not answerable</td><td class="r">5 / 5</td><td class="r">3 / 3</td><td class="r">3 / 3</td></tr>
+      <tr><td>Citations to passages that do not exist</td><td class="r">1</td><td class="r">0</td><td class="r">0</td></tr>
+    </tbody></table>
+    <p style="margin-top:18px">A hand check of all 56 test grades agreed with the judge on 52, with the same mean correctness (0.839); the hand grades were made
+      with the AI assistant that built the project, not by a person. <b>Every answerable question the model refused was a retrieval miss</b>:
+      the evidence was not in the five passages it saw. In three of the seven, semantic search alone had ranked the evidence first, but the
+      question used everyday words (&ldquo;which cells differ&rdquo;, &ldquo;5-minute totals&rdquo;) where the documentation uses the API name
+      (<code>compare</code>, <code>resample</code>), keyword search found nothing, and fusion pushed the passage below the cut-off.</p>
+
+    <h3><span>5</span>Limitations</h3>
+    <p>The questions were written with an AI assistant from the documentation and labelled with evidence spans; 61 test questions
+      give wide intervals. Hosted free models change and are rate-limited. The best retrieval setting, with the reranker, is too slow for
+      interactive use on this laptop.</p>
+  </article>
+</section>
+
+<!-- ======================= YOUR PDF ======================= -->
+<section class="page" id="pdf">
+  <div class="drop" id="drop">
+    <h2>Ask questions about your own PDF</h2>
+    <p>A report, a policy or a manual, including scanned pages. It is read, split and searched with the same hand-written
+      pipeline, and every answer cites page numbers. Up to 60 pages and 25 MB.</p>
+    <input type="file" id="pdfin" accept="application/pdf,.pdf" hidden>
+    <button type="button" id="pdfbtn">Choose a PDF</button>
+    <div class="hint">or drop it anywhere on this box</div>
+    <div class="privacy">The file stays on this computer, in memory, and is gone when the server stops. Only the five passages
+      chosen for a question are sent to the answer model.</div>
+  </div>
+  <div class="steps" id="psteps">
+    <div data-s="read"><b>01</b>Read the text, using OCR for scanned pages<small></small></div>
+    <div data-s="split"><b>02</b>Split each page into passages<small></small></div>
+    <div data-s="embed"><b>03</b>Index with BM25 and embeddings<small></small></div>
+    <div data-s="ask"><b>04</b>Answer with page citations<small></small></div>
+  </div>
+  <div class="pbar" id="pbar"><i></i></div>
+  <div class="status-line pstatus" id="pstatus"></div>
+
+  <div class="pdoc" id="pdoc" hidden>
+    <div class="pdoc-h"><div><small>Document</small><b id="pname"></b></div><button type="button" class="link" id="pother">Use another PDF</button></div>
+    <div class="facts" id="pinfo"></div>
+    <form class="query" id="pform" autocomplete="off">
+      <input id="pin" maxlength="500" placeholder="Ask a question about this document">
+      <button class="run" id="prun" type="submit">Ask <kbd>↵</kbd></button>
+    </form>
+    <div class="status-line" id="pqstatus"></div>
+  </div>
+
+  <div class="pres" id="pres" hidden>
+    <div class="pq" id="pq"></div>
+    <div class="answer">
+      <div>
+        <div class="ans" id="pans"></div>
+        <div class="facts" id="pfacts"></div>
+        <div class="fn" id="pfn"></div>
+      </div>
+      <div class="margin"><div class="peek" id="ppeek"><div class="t" id="ppeekt"></div><p id="ppeekp"></p><div class="why" id="ppeekwhy"></div><a id="ppeeka" target="_blank" rel="noopener">Open this page of the PDF</a></div></div>
+    </div>
+    <details class="how" id="phow">
+      <summary>How these passages were found</summary>
+      <div class="three">
+        <div><h4>Keyword (BM25)</h4><div class="sub" id="psub-bm25"></div><ol class="rk" id="prk-bm25"></ol></div>
+        <div><h4>Semantic (bge-large)</h4><div class="sub" id="psub-dense"></div><ol class="rk" id="prk-dense"></ol></div>
+        <div><h4>Fused (RRF, k = 60)</h4><div class="sub">top five go to the model</div><ol class="rk" id="prk-fused"></ol></div>
+      </div>
+      <div class="cap" id="pcap"></div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer><span>Retrieval runs locally on the CPU; only the final answer calls a language model. Questions are not stored.</span><span>pandas documentation, BSD-3 · PostgreSQL documentation, PostgreSQL Licence</span></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

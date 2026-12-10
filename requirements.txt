@@ -1,0 +1,16 @@
+# Versions used for every result in results/ (Python 3.11+).
+numpy>=2.0
+sentence-transformers==6.3.0   # embedders + CrossEncoder rerankers
+transformers==5.26.0
+torch==2.7.1                   # CPU build is enough; the results used the CUDA 11.8 build:
+                               #   pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
+starlette==1.10.0              # demo web app (app/server.py)
+uvicorn==0.56.0
+python-multipart==0.0.34       # PDF upload form parsing
+pypdfium2==5.15.2              # PDF text and page rendering (Apache-2.0 / BSD-3)
+rapidocr==3.10.1               # OCR for scanned pages, ONNX models on the CPU (Apache-2.0)
+onnxruntime==1.32.0
+
+# dev / tests
+pytest
+rank_bm25  # only used in tests, to check the hand-written BM25

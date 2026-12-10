@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DocSearch RAG: mockup v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel2:#171b24; --line:#232836; --text:#e6e8ee; --muted:#8b93a7;
+  --accent:#7c9cff; --accent2:#4fd1c5; --bm25:#f6ad55; --dense:#9f7aea; --hyb:#4fd1c5; --good:#48bb78; --warn:#ecc94b;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+.top{display:flex;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid var(--line);background:#0d1016;position:sticky;top:0;z-index:5}
+.logo{font-weight:700;font-size:16px;letter-spacing:.2px} .logo span{color:var(--accent2)}
+.tabs{display:flex;gap:4px;margin-left:24px}
+.tab{padding:7px 14px;border-radius:8px;color:var(--muted);cursor:pointer} .tab.on{background:var(--panel2);color:var(--text)}
+.tab .new{font-size:10px;background:#2a3350;color:var(--accent);padding:1px 6px;border-radius:6px;margin-left:6px}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;color:var(--text);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good)}
+.dot.y{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.wrap{max-width:1320px;margin:0 auto;padding:26px 28px 60px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:end;margin-bottom:22px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.3px} .sub{color:var(--muted);max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:20px} .stat small{color:var(--muted);font-size:11.5px}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center}
+.ask input{flex:1;background:transparent;border:0;color:var(--text);font-size:16px;outline:none}
+.btn{background:linear-gradient(135deg,#6d8cff,#4fd1c5);color:#0b0d12;border:0;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer}
+.seg{display:flex;background:var(--panel2);border-radius:9px;padding:3px;border:1px solid var(--line)}
+.seg div{padding:5px 10px;border-radius:7px;color:var(--muted);font-size:12.5px} .seg .on{background:#26304a;color:var(--text)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 22px}
+.chip{border:1px solid var(--line);color:var(--muted);padding:5px 11px;border-radius:999px;font-size:12.5px;background:var(--panel)}
+.chip.ood{border-style:dashed}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+.ans p{margin:0 0 12px} code{font-family:var(--mono);background:#1d2230;padding:1px 6px;border-radius:5px;font-size:12.5px}
+pre{font-family:var(--mono);background:#0e1118;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;margin:0 0 12px}
+.k{color:#7c9cff}.s{color:#4fd1c5}
+.cite{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:6px;background:#22304f;color:#a9bcff;font-size:11.5px;font-weight:700;margin:0 2px;cursor:pointer;vertical-align:1px}
+.cite.hover{outline:2px solid var(--accent)}
+.ans{position:relative}.tip{position:absolute;left:150px;top:84px;width:360px;background:#0e1118;border:1px solid #33406a;border-radius:10px;padding:10px 12px;font-weight:400;color:var(--text);font-size:12.5px;box-shadow:0 12px 40px #0009;z-index:3;text-align:left}
+.tip .t{color:var(--muted);font-size:11px;margin-bottom:4px} .tip mark{background:#2b3a1f;color:#c6f6a8;padding:0 2px;border-radius:3px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.metrics div{font-size:12px;color:var(--muted)} .metrics b{display:block;color:var(--text);font-size:17px;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;background:#173326;color:#68d391;font-weight:600;letter-spacing:.2px}
+/* trace */
+.trace{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.col h4{margin:0 0 8px;font-size:11.5px;white-space:nowrap;gap:6px;display:flex;justify-content:space-between;color:var(--muted);font-weight:600}
+.col h4 i{font-style:normal;font-family:var(--mono)}
+.r{display:flex;gap:7px;align-items:center;font-size:11.8px;padding:5px 7px;border-radius:7px;margin-bottom:4px;background:var(--panel2);border:1px solid transparent;white-space:nowrap;overflow:hidden}
+.r span{overflow:hidden;text-overflow:ellipsis}
+.r b{font-family:var(--mono);color:var(--muted);font-weight:500;width:16px;flex:none}
+.r.rls{border-color:#2f5d55;background:#12251f} .r.rls b{color:var(--hyb)}
+.bm h4{border-bottom:2px solid var(--bm25);padding-bottom:5px}.de h4{border-bottom:2px solid var(--dense);padding-bottom:5px}.hy h4{border-bottom:2px solid var(--hyb);padding-bottom:5px}
+.insight{margin-top:12px;background:#151b2a;border:1px solid #2a3556;border-radius:10px;padding:10px 12px;font-size:12.8px;color:#c7cfe4}
+.insight b{color:var(--text)}
+.src{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel2)}
+.src .h{display:flex;gap:8px;align-items:center;font-size:12.8px}
+.src .n{background:#22304f;color:#a9bcff;border-radius:6px;padding:0 7px;font-weight:700;font-size:11.5px}
+.src .used{margin-left:auto;font-size:11px;color:var(--good)} .src .unused{margin-left:auto;font-size:11px;color:var(--muted)}
+.src p{margin:6px 0 0;color:var(--muted);font-size:12.3px}
+/* eval */
+.evalgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:20px}
+.bar{display:grid;grid-template-columns:190px 1fr 54px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}
+.track{position:relative;height:18px;background:#1a1f2b;border-radius:5px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.ci{position:absolute;top:8px;height:2px;background:#e6e8ee88}
+.ci::before,.ci::after{content:"";position:absolute;top:-4px;width:1px;height:10px;background:#e6e8eecc}.ci::after{right:0}
+.v{font-family:var(--mono);text-align:right}
+table{width:100%;border-collapse:collapse;font-size:12.5px} td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left} th{color:var(--muted);font-weight:600}
+.ok{color:var(--good);font-weight:600}.no{color:var(--muted)}
+.foot{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+.mocknote{position:fixed;right:14px;bottom:14px;background:#3b2f12;color:#f6e05e;border:1px solid #6b5520;padding:6px 10px;border-radius:8px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">DocSearch<span>.rag</span></div>
+  <div class="tabs">
+    <div class="tab on">Ask the docs</div>
+    <div class="tab">Retrieval lab</div>
+    <div class="tab">Evaluation</div>
+    <div class="tab">Your PDF<span class="new">NEW</span></div>
+  </div>
+  <div class="right">
+    <div class="pill"><span class="dot"></span>Qwen3.8-27B · Groq ▾</div>
+    <div class="pill" style="color:var(--muted)">GitHub ↗</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Ask the pandas + PostgreSQL docs</h1>
+      <div class="sub">Search written from scratch (BM25, chunking, vector index, rank fusion), evaluated on 101 labelled
+        questions. Every answer cites the exact passages it used, or says it couldn't find the answer.</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2,002</b><small>chunks from 168 doc pages</small></div>
+      <div class="stat"><b>0.712</b><small>test nDCG@10 (BM25 alone: 0.618)</small></div>
+      <div class="stat"><b>+0.094</b><small>hybrid vs BM25, p = 0.001</small></div>
+      <div class="stat"><b>~250 ms</b><small>search on a laptop CPU</small></div>
+    </div>
+  </div>
+
+  <div class="ask">
+    <span style="color:var(--muted)">⌕</span>
+    <input value="How can I make sure each sales rep only sees their own rows in a shared table?">
+    <div class="seg"><div class="on">Hybrid</div><div>BM25</div><div>Dense</div></div>
+    <button class="btn">Ask</button>
+  </div>
+  <div class="chips">
+    <div class="chip">Add working hours skipping US holidays</div>
+    <div class="chip">ORDER BY + LIMIT inside a UNION</div>
+    <div class="chip">dtype 'Int64' vs 'int64'</div>
+    <div class="chip">Insert a row or update if it exists</div>
+    <div class="chip ood">Build a Power BI dashboard (not in the docs)</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card ans">
+        <div class="tip"><div class="t">[2] PostgreSQL 19 · 5.10. Row Security Policies</div>
+            …Policies are created using the <code>CREATE POLICY</code> command… <mark>the USING expression is checked
+            against existing rows</mark>; rows for which it returns false are not visible…</div><h3>Answer <span class="badge">GROUNDED · 2 of 5 sources cited</span></h3>
+        <p>Turn on <b>row-level security</b> for the table, then add a policy whose <code>USING</code> clause only matches
+          rows that belong to the current user
+          <span class="cite hover">2</span><span class="cite">3</span>.</p>
+        <pre><span class="k">ALTER TABLE</span> sales <span class="k">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="k">CREATE POLICY</span> rep_own_rows <span class="k">ON</span> sales
+    <span class="k">USING</span> (rep_name = <span class="s">current_user</span>);</pre>
+        <p>After this, every <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> a rep runs only sees rows where
+          <code>rep_name</code> matches their own database user <span class="cite">2</span>. The table owner is exempt
+          unless you also use <code>FORCE ROW LEVEL SECURITY</code> <span class="cite">2</span>.</p>
+        <div class="metrics">
+          <div>Search (CPU)<b>251 ms</b></div><div>LLM<b>1.4 s</b></div><div>Sources cited<b>2 / 5</b></div><div>Model served<b>qwen3.8-27b</b></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>Sources given to the model</h3>
+        <div class="src"><div class="h"><span class="n">1</span>5.10. Row Security Policies <span class="unused">not cited</span></div>
+          <p>We can then see that an administrator connecting over a network will not see any records, due to the restrictive policy…</p></div>
+        <div class="src" style="border-color:#2f5d55"><div class="h"><span class="n">2</span>5.10. Row Security Policies <span class="used">● cited</span></div>
+          <p>Enabling and disabling row security, as well as adding policies to a table, is always the privilege of the table owner only. Policies are created using CREATE POLICY…</p></div>
+        <div class="src" style="border-color:#2f5d55"><div class="h"><span class="n">3</span>5.10. Row Security Policies <span class="used">● cited</span></div>
+          <p>In a SELECT command, these two policies are combined using OR, with the net effect being that all rows can be selected…</p></div>
+        <div class="src"><div class="h"><span class="n">4</span>5.9. Privileges <span class="unused">not cited</span></div></div>
+        <div class="src"><div class="h"><span class="n">5</span>INSERT › Examples <span class="unused">not cited</span></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>How it found this: live retrieval trace</h3>
+        <div class="trace">
+          <div class="col bm"><h4>BM25 <i>&lt;1 ms</i></h4>
+            <div class="r"><b>1</b><span>Aggregate Functions</span></div>
+            <div class="r"><b>2</b><span>GROUP BY and HAVING</span></div>
+            <div class="r"><b>3</b><span>COPY › Parameters</span></div>
+            <div class="r"><b>4</b><span>Window Functions</span></div>
+            <div class="r"><b>5</b><span>Populating a Database</span></div>
+            <div class="r"><b>6</b><span>Temporary Tables</span></div>
+            <div class="r"><b>7</b><span>GROUP BY and HAVING</span></div>
+            <div class="r"><b>8</b><span>5.9. Privileges</span></div>
+            <div class="r rls"><b>9</b><span>Row Security Policies</span></div>
+          </div>
+          <div class="col de"><h4>Dense <i>224 ms</i></h4>
+            <div class="r rls"><b>1</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>2</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>3</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>4</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>5</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>6</b><span>Row Security Policies</span></div>
+            <div class="r"><b>7</b><span>INSERT › Examples</span></div>
+            <div class="r"><b>8</b><span>SELECT › Locking Clause</span></div>
+            <div class="r"><b>9</b><span>COPY › Notes</span></div>
+          </div>
+          <div class="col hy"><h4>Fused (RRF) <i>top 5 → LLM</i></h4>
+            <div class="r rls"><b>1</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>2</b><span>Row Security Policies</span></div>
+            <div class="r rls"><b>3</b><span>Row Security Policies</span></div>
+            <div class="r"><b>4</b><span>5.9. Privileges</span></div>
+            <div class="r"><b>5</b><span>INSERT › Examples</span></div>
+            <div class="r" style="opacity:.45"><b>6</b><span>GROUP BY and HAVING</span></div>
+            <div class="r" style="opacity:.45"><b>7</b><span>Index-Only Scans</span></div>
+            <div class="r" style="opacity:.45"><b>8</b><span>GROUP BY and HAVING</span></div>
+            <div class="r rls" style="opacity:.45"><b>9</b><span>Row Security Policies</span></div>
+          </div>
+        </div>
+        <div class="insight"><b>Why fusion helps here:</b> the question says <i>"sales rep only sees their own rows"</i>,
+          the docs say <i>"row security policy"</i>. Keyword search (BM25) misses the vocabulary gap and ranks the right page
+          only #9. The embedding model matches the meaning (#1). RRF keeps it at #1 and still lets keyword hits through
+          when they are exact.</div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>Measured on 56 held-out questions</h3>
+        <div class="bar"><span>BM25 (hand-written)</span><div class="track"><div class="fill" style="width:61.8%;background:var(--bm25)"></div><div class="ci" style="left:51.4%;width:20.5%"></div></div><span class="v">0.618</span></div>
+        <div class="bar"><span>Dense bge-large</span><div class="track"><div class="fill" style="width:73.8%;background:var(--dense)"></div><div class="ci" style="left:64.5%;width:18.6%"></div></div><span class="v">0.738</span></div>
+        <div class="bar"><span><b>Hybrid (this demo)</b></span><div class="track"><div class="fill" style="width:71.2%;background:var(--hyb)"></div><div class="ci" style="left:61.3%;width:19.4%"></div></div><span class="v">0.712</span></div>
+        <div class="bar"><span>Dense Qwen3-0.6B</span><div class="track"><div class="fill" style="width:80.8%;background:#b794f4"></div><div class="ci" style="left:72.2%;width:16.4%"></div></div><span class="v">0.808</span></div>
+        <div class="bar"><span>Hybrid + reranker</span><div class="track"><div class="fill" style="width:81.5%;background:#7c9cff"></div></div><span class="v">0.815</span></div>
+        <div style="color:var(--muted);font-size:11.5px;margin-top:6px">nDCG@10 with 95% bootstrap intervals. Full tables and the pre-registered protocol in the Evaluation tab.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Retrieval runs locally on CPU · only the final answer step calls an LLM API · pandas BSD-3 · PostgreSQL Licence</div>
+</div>
+<div class="mocknote">MOCKUP: static layout, real data from one query</div>
+</body>
+</html>

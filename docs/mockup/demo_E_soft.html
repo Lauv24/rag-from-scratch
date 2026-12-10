@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>E · Soft product</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--m:#6e6e73;--f:#a1a1a6;--line:#e8e8ed;--blue:#0a66d8;--bluebg:#eef4fd;--green:#1f8a5b;--greenbg:#eaf6ef;--sans:-apple-system,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,sans-serif;--mono:"SF Mono","Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:4;background:rgba(245,245,247,.8);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid rgba(0,0,0,.06)}
+.hb{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:28px}
+.lg{font-weight:600;font-size:16px}
+.tabs{display:flex;background:#e9e9ee;border-radius:10px;padding:3px;gap:2px;position:relative}
+.tabs span{position:relative;z-index:1;padding:5px 14px;font-size:13px;color:var(--m);cursor:pointer;transition:color .25s}.tabs span.on{color:var(--ink)}
+.tabs .pill{position:absolute;top:3px;bottom:3px;left:3px;width:52px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);transition:all .35s cubic-bezier(.3,.8,.3,1)}
+.hr{margin-left:auto;font-size:13px;color:var(--m);display:flex;gap:8px;align-items:center}
+.sel{background:#fff;border-radius:999px;padding:5px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:46px 28px 70px}
+.hero{text-align:center;margin-bottom:30px}
+.hero h1{font-size:44px;font-weight:700;letter-spacing:-1.2px;margin:0 0 10px;line-height:1.1;opacity:0;transform:translateY(16px);animation:in .9s cubic-bezier(.2,.8,.2,1) .05s forwards}
+.hero p{color:var(--m);font-size:17px;max-width:640px;margin:0 auto;opacity:0;transform:translateY(16px);animation:in .9s cubic-bezier(.2,.8,.2,1) .18s forwards}
+.chips{display:flex;justify-content:center;gap:12px;margin:22px 0 30px}
+.k{background:var(--card);border-radius:16px;padding:12px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);text-align:left;min-width:150px;opacity:0;transform:translateY(16px) scale(.98);animation:in .8s cubic-bezier(.2,.8,.2,1) forwards}
+.k:nth-child(1){animation-delay:.3s}.k:nth-child(2){animation-delay:.38s}.k:nth-child(3){animation-delay:.46s}.k:nth-child(4){animation-delay:.54s}
+.k b{display:block;font-size:22px;letter-spacing:-.5px}.k small{color:var(--m);font-size:12px}
+.k.hl b{color:var(--blue)}
+.search{max-width:860px;margin:0 auto;background:var(--card);border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.04),0 16px 40px rgba(0,0,0,.07);display:flex;align-items:center;padding:8px 8px 8px 22px;opacity:0;animation:in .8s .6s cubic-bezier(.2,.8,.2,1) forwards;transform:translateY(16px)}
+.search input{flex:1;border:0;font:16px var(--sans);outline:none;padding:12px 0}
+.seg{display:flex;background:#f0f0f3;border-radius:10px;padding:3px;margin-right:8px}.seg span{font-size:12.5px;padding:5px 11px;border-radius:8px;color:var(--m)}.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{border:0;background:var(--blue);color:#fff;font:600 14px var(--sans);padding:12px 22px;border-radius:14px;cursor:pointer;transition:transform .15s,box-shadow .2s}.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,102,216,.3)}.btn:active{transform:scale(.97)}
+.sug{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 40px;opacity:0;animation:in .8s .75s forwards;transform:translateY(10px)}
+.sug span{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--m);cursor:pointer;transition:all .2s}.sug span:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.card{background:var(--card);border-radius:22px;padding:22px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05);opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.card.on{opacity:1;transform:none}
+.ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.ct h3{margin:0;font-size:17px;letter-spacing:-.2px}
+.badge{font-size:12px;color:var(--green);background:var(--greenbg);border-radius:999px;padding:3px 10px;font-weight:500}
+.ans p{margin:0 0 14px;font-size:16px;line-height:1.65}.w{opacity:0;transition:opacity .3s}.w.on{opacity:1}
+code{font:13.5px var(--mono);background:#f2f2f5;border-radius:6px;padding:1px 6px}
+.c{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:50%;background:var(--bluebg);color:var(--blue);font-size:11px;font-weight:600;margin-left:3px;vertical-align:1px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.c.on{transform:scale(1)}
+pre{font:13.5px/1.6 var(--mono);background:#f7f7f9;border-radius:14px;padding:14px 18px;margin:0 0 16px;opacity:0;transform:scale(.98);transition:all .6s}pre.on{opacity:1;transform:none}pre b{color:#a2378f;font-weight:500}
+.mx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.mx div{background:#f7f7f9;border-radius:14px;padding:10px 12px;font-size:12px;color:var(--m)}.mx b{display:block;font-size:18px;color:var(--ink);letter-spacing:-.3px}
+.src{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;transition:background .2s}.src:hover{background:#f7f7f9}
+.src .n{width:28px;height:28px;border-radius:9px;background:#f0f0f3;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--m);flex:none}
+.src.u .n{background:var(--bluebg);color:var(--blue)}
+.src div{flex:1}.src b{font-weight:500;font-size:14px}.src small{display:block;color:var(--f);font-size:12px}
+.src em{font-style:normal;font-size:12px;color:var(--f)}.src.u em{color:var(--green)}
+.tr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tr h4{margin:0 0 2px;font-size:13px}.tr small{color:var(--f);font-size:11.5px}
+.tr ol{list-style:none;padding:0;margin:10px 0 0}
+.tr li{font-size:12.3px;padding:5px 8px;border-radius:9px;margin-bottom:3px;display:flex;gap:7px;white-space:nowrap;overflow:hidden;color:var(--m);opacity:0;transform:translateY(6px);transition:all .4s cubic-bezier(.2,.8,.2,1)}
+.tr li.on{opacity:1;transform:none}.tr li i{font-style:normal;color:var(--f);width:12px}
+.tr li.h{background:var(--greenbg);color:var(--green);font-weight:500}.tr li.h i{color:var(--green)}
+.tr li.x.on{opacity:.4}
+.why{margin-top:14px;background:#f7f7f9;border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--m);opacity:0;transition:opacity .8s}.why.on{opacity:1}.why b{color:var(--ink);font-weight:600}
+.br{display:grid;grid-template-columns:160px 1fr 50px;gap:12px;align-items:center;padding:7px 0;font-size:13px;color:var(--m)}
+.br .t{height:10px;background:#f0f0f3;border-radius:5px;position:relative;overflow:hidden}
+.br .f{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#c7c7cc;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.br.me{color:var(--ink);font-weight:600}.br.me .f{background:var(--blue)}
+.br .v{text-align:right;font-weight:600;color:var(--ink)}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1,.hero p,.k,.search,.sug,.card,.w,pre,.tr li,.why{opacity:1!important;transform:none!important}.c{transform:none!important}}
+.mk{position:fixed;right:14px;bottom:12px;font-size:11px;color:var(--m);background:#fff;border-radius:999px;padding:5px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+</style></head><body>
+<header><div class="hb"><div class="lg">DocSearch</div>
+<div class="tabs"><div class="pill"></div><span class="on">Ask</span><span>Retrieval</span><span>Evaluation</span><span>Your PDF</span></div>
+<div class="hr">Model <span class="sel">Qwen3.8-27B</span></div></div></header>
+<div class="wrap">
+<div class="hero"><h1>Ask the pandas and PostgreSQL docs.</h1>
+<p>Search built from scratch, measured on 101 labelled questions. Every answer shows exactly where it came from.</p></div>
+<div class="chips">
+<div class="k hl"><b>0.712</b><small>nDCG@10 on held-out questions</small></div>
+<div class="k"><b>+0.094</b><small>over keyword search, p = 0.001</small></div>
+<div class="k"><b>2,002</b><small>passages from 168 pages</small></div>
+<div class="k"><b>250 ms</b><small>search on a laptop CPU</small></div></div>
+<div class="search"><input value="How can I make sure each sales rep only sees their own rows in a shared table?"><div class="seg"><span class="on">Hybrid</span><span>Keyword</span><span>Semantic</span></div><button class="btn">Ask</button></div>
+<div class="sug"><span>Working hours skipping holidays</span><span>ORDER BY inside a UNION</span><span>Int64 vs int64</span><span>Insert or update a row</span><span>Power BI dashboard (not in the docs)</span></div>
+<div class="grid">
+<div>
+<div class="card" id="c1"><div class="ct"><h3>Answer</h3><span class="badge">Grounded in 2 of 5 sources</span></div>
+<div class="ans">
+<p>Turn on row-level security for the table, then add a policy whose <code>USING</code> clause only matches rows that belong to the current user.<span class="c">2</span><span class="c">3</span></p>
+<pre><b>ALTER TABLE</b> sales <b>ENABLE ROW LEVEL SECURITY</b>;
+
+<b>CREATE POLICY</b> rep_own_rows <b>ON</b> sales
+    <b>USING</b> (rep_name = current_user);</pre>
+<p>Every <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> a rep runs then only sees rows where <code>rep_name</code> matches their database user.<span class="c">2</span></p></div>
+<div class="mx"><div>Search<b>251 ms</b></div><div>Answer<b>1.4 s</b></div><div>Cited<b>2 of 5</b></div><div>Model<b>Qwen 27B</b></div></div></div>
+<div class="card" id="c2" style="margin-top:22px"><div class="ct"><h3>Sources</h3></div>
+<div class="src"><span class="n">1</span><div><b>Row Security Policies</b><small>PostgreSQL 19 · Section 5.10</small></div><em>Not cited</em></div>
+<div class="src u"><span class="n">2</span><div><b>Row Security Policies</b><small>PostgreSQL 19 · Section 5.10</small></div><em>Cited</em></div>
+<div class="src u"><span class="n">3</span><div><b>Row Security Policies</b><small>PostgreSQL 19 · Section 5.10</small></div><em>Cited</em></div>
+<div class="src"><span class="n">4</span><div><b>Privileges</b><small>PostgreSQL 19 · Section 5.9</small></div><em>Not cited</em></div>
+<div class="src"><span class="n">5</span><div><b>INSERT, Examples</b><small>PostgreSQL 19 · SQL commands</small></div><em>Not cited</em></div></div>
+</div>
+<div>
+<div class="card" id="c3"><div class="ct"><h3>How it searched</h3></div>
+<div class="tr">
+<div><h4>Keyword</h4><small>BM25, under 1 ms</small><ol>
+<li><i>1</i>Aggregate Functions</li><li><i>2</i>GROUP BY and HAVING</li><li><i>3</i>COPY, Parameters</li><li><i>4</i>Window Functions</li><li><i>5</i>Populating a DB</li><li><i>6</i>Temporary Tables</li><li><i>7</i>GROUP BY and HAVING</li><li><i>8</i>Privileges</li><li class="h"><i>9</i>Row Security</li></ol></div>
+<div><h4>Semantic</h4><small>bge-large, 224 ms</small><ol>
+<li class="h"><i>1</i>Row Security</li><li class="h"><i>2</i>Row Security</li><li class="h"><i>3</i>Row Security</li><li class="h"><i>4</i>Row Security</li><li class="h"><i>5</i>Row Security</li><li class="h"><i>6</i>Row Security</li><li><i>7</i>INSERT, Examples</li><li><i>8</i>SELECT, Locking</li><li><i>9</i>COPY, Notes</li></ol></div>
+<div><h4>Combined</h4><small>Top 5 go to the model</small><ol>
+<li class="h"><i>1</i>Row Security</li><li class="h"><i>2</i>Row Security</li><li class="h"><i>3</i>Row Security</li><li><i>4</i>Privileges</li><li><i>5</i>INSERT, Examples</li><li class="x"><i>6</i>GROUP BY and HAVING</li><li class="x"><i>7</i>Index-Only Scans</li><li class="x"><i>8</i>GROUP BY and HAVING</li><li class="x h"><i>9</i>Row Security</li></ol></div>
+</div>
+<div class="why">You asked about <b>reps seeing their own rows</b>; the docs call it <b>row security</b>. Keyword search ranked that page 9th, meaning-based search ranked it 1st, and combining them kept it on top.</div></div>
+<div class="card" id="c4" style="margin-top:22px"><div class="ct"><h3>How well it works</h3><span style="font-size:12px;color:var(--f)">56 held-out questions</span></div>
+<div class="br"><span>Keyword only</span><div class="t"><div class="f" data-w="61.8"></div></div><span class="v">0.618</span></div>
+<div class="br"><span>Semantic, bge-large</span><div class="t"><div class="f" data-w="73.8"></div></div><span class="v">0.738</span></div>
+<div class="br me"><span>Hybrid (this demo)</span><div class="t"><div class="f" data-w="71.2"></div></div><span class="v">0.712</span></div>
+<div class="br"><span>Semantic, Qwen3-0.6B</span><div class="t"><div class="f" data-w="80.8"></div></div><span class="v">0.808</span></div>
+<div class="br"><span>Hybrid + reranker</span><div class="t"><div class="f" data-w="81.5"></div></div><span class="v">0.815</span></div></div>
+</div></div></div>
+<div class="mk">E · Soft product · mockup</div>
+<script>
+(function(){const R=matchMedia('(prefers-reduced-motion: reduce)').matches,W=m=>new Promise(r=>setTimeout(r,R?0:m));
+const ps=[...document.querySelectorAll('.ans p')];
+ps.forEach(p=>{[...p.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)});c.replaceWith(f)}else if(!c.classList.contains('c'))c.classList.add('w')})});
+const io=(el,fn)=>new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){fn();o.disconnect()}}),{threshold:0.02}).observe(el);
+// tab pill follows hover
+const pill=document.querySelector('.pill'),tabs=[...document.querySelectorAll('.tabs span')];
+const place=t=>{pill.style.left=t.offsetLeft+'px';pill.style.width=t.offsetWidth+'px'};place(tabs[0]);
+tabs.forEach(t=>{t.onmouseenter=()=>place(t)});document.querySelector('.tabs').onmouseleave=()=>place(tabs[0]);
+(async()=>{await W(800);
+ (async()=>{document.getElementById('c1').classList.add('on');await W(350);for(const[i,p]of ps.entries()){for(const w of p.querySelectorAll('.w')){w.classList.add('on');await W(33)}p.querySelectorAll('.c').forEach(c=>c.classList.add('on'));if(i===0){await W(150);document.querySelector('pre').classList.add('on');await W(500)}}})();
+ (async()=>{await W(150);document.getElementById('c3').classList.add('on');await W(400);for(const ol of document.querySelectorAll('.tr ol')){for(const li of ol.children){li.classList.add('on');await W(50)}}document.querySelector('.why').classList.add('on')})();
+ io(document.getElementById('c2'),()=>document.getElementById('c2').classList.add('on'));
+ io(document.getElementById('c4'),async()=>{document.getElementById('c4').classList.add('on');await W(300);document.querySelectorAll('#c4 .f').forEach((f,i)=>setTimeout(()=>f.style.width=f.dataset.w+'%',i*90))});})();})();
+</script></body></html>

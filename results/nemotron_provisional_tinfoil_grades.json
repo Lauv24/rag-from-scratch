@@ -1,0 +1,65 @@
+{
+ "q080": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Answer matches reference and is supported by excerpt 1",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q082": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Answer matches reference and is supported by excerpt 1",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q083": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Correct answer matches reference and is supported by excerpt [1]",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q085": {
+  "correctness": 0,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "System answer does not state the ordering rule from the reference",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q086": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Matches reference and all claims are backed by excerpts",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q087": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Matches reference and is directly supported by excerpt",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q088": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Answer matches reference and is supported by excerpt [1]",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q091": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Answer matches reference and is fully supported by excerpt 2",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ },
+ "q093": {
+  "correctness": 2,
+  "faithful": true,
+  "unsupported": "",
+  "reason": "Matches reference and all claims are backed by excerpts",
+  "judge_served": "tinfoil/gpt-oss-120b"
+ }
+}

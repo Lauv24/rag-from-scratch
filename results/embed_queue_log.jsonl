@@ -1,0 +1,21 @@
+{"time": "2026-12-05 19:03", "model": "bge-small", "setup": "heading-256+hdr", "chunks": 3354, "wall_s": 181, "cooling_s": 26, "device": "cuda"}
+{"time": "2026-12-05 19:07", "model": "bge-small", "setup": "fixed-128-ov16", "chunks": 5557, "wall_s": 215, "cooling_s": 108, "device": "cuda"}
+{"time": "2026-12-05 19:10", "event": "gpu_lost", "model": "bge-small", "setup": "fixed-256-ov32", "error": "GPU stopped answering while cooling down"}
+{"time": "2026-12-05 19:22", "model": "bge-small", "setup": "fixed-256-ov32", "chunks": 2812, "wall_s": 694, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 19:31", "model": "bge-small", "setup": "fixed-512-ov64", "chunks": 1440, "wall_s": 524, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 19:41", "model": "bge-small", "setup": "recursive-128", "chunks": 6004, "wall_s": 590, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 19:51", "model": "bge-small", "setup": "recursive-256", "chunks": 2858, "wall_s": 626, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 20:00", "model": "bge-small", "setup": "recursive-512", "chunks": 1371, "wall_s": 507, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 20:10", "model": "bge-small", "setup": "heading-128", "chunks": 6417, "wall_s": 610, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 20:21", "model": "bge-small", "setup": "heading-256", "chunks": 3354, "wall_s": 653, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-05 20:31", "model": "bge-small", "setup": "heading-512", "chunks": 2002, "wall_s": 598, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 02:31", "model": "bge-base", "setup": "heading-512+hdr", "chunks": 2002, "wall_s": 1270, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 02:58", "model": "bge-base", "setup": "heading-256+hdr", "chunks": 3354, "wall_s": 1649, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 07:44", "model": "gte-modernbert", "setup": "heading-512+hdr", "chunks": 2002, "wall_s": 17138, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 13:28", "model": "gte-modernbert", "setup": "heading-256+hdr", "chunks": 3354, "wall_s": 2416, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 15:03", "model": "bge-large", "setup": "heading-512+hdr", "chunks": 2002, "wall_s": 5720, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 16:13", "event": "job_failed", "model": "bge-large", "setup": "heading-256+hdr", "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 2.00 GiB of which 0 bytes is free. Of the allocated memory 1.28 GiB is allocated by PyTorch, and 10.66 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')"}
+{"time": "2026-12-06 16:14", "event": "job_failed", "model": "qwen3-0.6b", "setup": "heading-512+hdr", "error": "OutOfMemoryError('CUDA out of memory. Tried to allocate 16.00 MiB. GPU 0 has a total capacity of 2.00 GiB of which 0 bytes is free. Of the allocated memory 1.19 GiB is allocated by PyTorch, and 28.22 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)')"}
+{"time": "2026-12-06 16:23", "event": "gpu_lost", "model": "bge-large", "setup": "heading-256+hdr", "error": "GPU stopped answering while cooling down"}
+{"time": "2026-12-06 18:46", "model": "bge-large", "setup": "heading-256+hdr", "chunks": 3354, "wall_s": 8555, "cooling_s": 0, "device": "cpu"}
+{"time": "2026-12-06 21:31", "model": "qwen3-0.6b", "setup": "heading-512+hdr", "chunks": 2002, "wall_s": 9894, "cooling_s": 0, "device": "cpu"}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>D · Developer tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#08090a;--p1:#0f1012;--p2:#141518;--line:#1f2125;--line2:#2a2d33;--t:#eceef2;--m:#8a8f98;--f:#5b6069;--acc:#d6d9de;--hit:#9fe0c3;--sans:Inter,"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:13.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:16px 12px;background:var(--p1)}
+.ws{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;font-weight:600}
+.sq{width:20px;height:20px;border-radius:5px;background:linear-gradient(160deg,#e9ebef,#8b9099)}
+.it{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;color:var(--m);cursor:pointer;transition:background .15s,color .15s}
+.it:hover{background:var(--p2);color:var(--t)}.it.on{background:#1a1c20;color:var(--t)}
+kbd{font:11px var(--mono);color:var(--f);border:1px solid var(--line2);border-radius:4px;padding:0 5px}
+.grp{font-size:11px;color:var(--f);padding:18px 8px 6px;letter-spacing:.3px}
+.mdl{display:flex;justify-content:space-between;padding:6px 8px;color:var(--m)}.mdl b{font-weight:500;color:var(--t)}
+.ok{width:6px;height:6px;border-radius:50%;background:#4cc38a;display:inline-block;margin-right:6px}
+.busy{background:#d9a441}
+main{padding:0}
+.bar{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:10px;color:var(--m)}
+.bar b{color:var(--t);font-weight:500}.bar .r{margin-left:auto;display:flex;gap:16px}
+.cmd{margin:26px 28px 0;background:var(--p2);border:1px solid var(--line2);border-radius:10px;display:flex;align-items:center;padding:0 14px;box-shadow:0 0 0 0 rgba(255,255,255,0);transition:box-shadow .3s}
+.cmd:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.04)}
+.cmd span.p{font:12px var(--mono);color:var(--f);margin-right:10px}
+.cmd input{flex:1;background:transparent;border:0;color:var(--t);font:15px var(--sans);padding:15px 0;outline:none}
+.seg{display:flex;gap:2px;background:#0c0d0f;border:1px solid var(--line);border-radius:7px;padding:2px;margin-right:10px}
+.seg div{font-size:12px;padding:4px 10px;border-radius:5px;color:var(--m)}.seg .on{background:#202227;color:var(--t)}
+.run{font-size:12px;color:var(--m);display:flex;gap:6px;align-items:center}
+.sub{margin:8px 28px 22px;color:var(--f);font-size:12px;display:flex;gap:14px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:0 28px 30px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--m)}
+.ch b{color:var(--t);font-weight:500}
+.tag{font:11px var(--mono);color:var(--hit);border:1px solid #234536;background:#0d1a14;border-radius:4px;padding:0 6px}
+.body{padding:16px 16px}
+.ans p{margin:0 0 12px;font-size:14.5px;line-height:1.65;color:#dfe2e7}
+.w{opacity:0;filter:blur(3px);transition:opacity .35s,filter .35s}.w.on{opacity:1;filter:none}
+code{font:12.5px var(--mono);background:#1a1c20;border:1px solid var(--line2);border-radius:4px;padding:0 4px}
+.cite{font:11px var(--mono);color:var(--t);background:#24272d;border-radius:4px;padding:1px 5px;margin-left:3px;cursor:pointer;transition:background .2s}.cite:hover{background:#3a3e46}
+pre{font:12.5px/1.6 var(--mono);background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px;position:relative;overflow:hidden}
+pre::after{content:"";position:absolute;inset:0;background:#0b0c0e;transform-origin:right;transition:transform .8s cubic-bezier(.7,0,.2,1)}pre.on::after{transform:scaleX(0)}
+pre .k{color:#c6a0f6}pre .s{color:var(--hit)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.stats div{padding:10px 14px;font-size:11.5px;color:var(--f)}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:500 15px var(--mono);color:var(--t)}
+.src{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--m);transition:background .15s}
+.src:hover{background:var(--p2)}.src i{font:11px var(--mono);color:var(--f);font-style:normal}.src b{font-weight:500;color:var(--t)}
+.src .u{font:11px var(--mono);color:var(--hit)}.src .n{font:11px var(--mono);color:var(--f)}
+.tr{display:grid;grid-template-columns:repeat(3,1fr)}
+.tr>div{padding:10px 12px}.tr>div+div{border-left:1px solid var(--line)}
+.tr h5{margin:0 0 6px;font-size:11.5px;font-weight:500;color:var(--m);display:flex;justify-content:space-between}.tr h5 i{font:11px var(--mono);font-style:normal;color:var(--f)}
+.row{display:flex;gap:8px;font-size:12px;padding:4px 6px;border-radius:5px;color:var(--m);white-space:nowrap;overflow:hidden;opacity:0;transform:translateY(3px);transition:opacity .3s,transform .3s,background .4s}
+.row.on{opacity:1;transform:none}.row i{font:11px var(--mono);font-style:normal;color:var(--f);width:12px}
+.row.h{color:var(--hit)}.row.h.on{background:#0d1a14}.row.h i{color:var(--hit)}
+.row.x{opacity:.0}.row.x.on{opacity:.35}
+.why{padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--m);opacity:0;transition:opacity .6s}.why.on{opacity:1}.why b{color:var(--t);font-weight:500}
+.ev{padding:12px 14px}
+.br{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;padding:5px 0;font-size:12px;color:var(--m)}
+.br .t{height:6px;background:#1a1c20;border-radius:3px;position:relative;overflow:hidden}
+.br .f{position:absolute;inset:0 auto 0 0;background:#6b717c;border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.br.me{color:var(--t)}.br.me .f{background:var(--t)}
+.br .v{font:12px var(--mono);text-align:right;color:var(--t)}
+.ev.on .f{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.w,.row,.why{opacity:1!important;filter:none!important;transform:none!important}pre::after{display:none}.br .f{transform:none!important}}
+.mk{position:fixed;right:14px;bottom:12px;font:11px var(--mono);color:var(--m);background:var(--p1);border:1px solid var(--line2);border-radius:6px;padding:4px 8px}
+</style></head><body><div class="app">
+<aside>
+<div class="ws"><span class="sq"></span>docsearch</div>
+<div class="it on">Ask <kbd>A</kbd></div><div class="it">Retrieval lab <kbd>R</kbd></div><div class="it">Evaluation <kbd>E</kbd></div><div class="it">Your PDF <kbd>U</kbd></div>
+<div class="grp">MODELS</div>
+<div class="mdl"><span><span class="ok"></span><b>Qwen3.8-27B</b></span><kbd>Groq</kbd></div>
+<div class="mdl"><span><span class="ok"></span>Gemini 3.1 Flash-Lite</span></div>
+<div class="mdl"><span><span class="ok busy"></span>Qwen3.5-397B</span></div>
+<div class="grp">INDEX</div>
+<div class="mdl"><span>Passages</span><b>2,002</b></div><div class="mdl"><span>Pages</span><b>168</b></div><div class="mdl"><span>Embedder</span><b>bge-large</b></div>
+<div class="grp">TEST SPLIT</div>
+<div class="mdl"><span>nDCG@10</span><b>0.712</b></div><div class="mdl"><span>vs BM25</span><b>+0.094</b></div><div class="mdl"><span>p</span><b>0.001</b></div>
+</aside>
+<main>
+<div class="bar"><span>Ask</span><span>/</span><b>New query</b><div class="r"><span>pandas 3.1</span><span>PostgreSQL 19</span><span>GitHub</span></div></div>
+<div class="cmd"><span class="p">&gt;</span><input value="How can I make sure each sales rep only sees their own rows in a shared table?">
+<div class="seg"><div class="on">Hybrid</div><div>BM25</div><div>Dense</div></div><div class="run">Run <kbd>Ctrl</kbd><kbd>Enter</kbd></div></div>
+<div class="sub"><span>Try</span><span>working hours skipping holidays</span><span>ORDER BY in a UNION</span><span>Int64 vs int64</span><span>upsert a row</span><span>Power BI (not in docs)</span></div>
+<div class="grid">
+<div>
+<div class="card"><div class="ch"><b>Answer</b><span class="tag">grounded 2/5</span></div>
+<div class="body ans">
+<p>Enable row-level security on the table, then add a policy whose <code>USING</code> clause only matches rows belonging to the current user.<span class="cite">2</span><span class="cite">3</span></p>
+<pre><span class="k">ALTER TABLE</span> sales <span class="k">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="k">CREATE POLICY</span> rep_own_rows <span class="k">ON</span> sales
+    <span class="k">USING</span> (rep_name = <span class="s">current_user</span>);</pre>
+<p>Every <code>SELECT</code>, <code>UPDATE</code> or <code>DELETE</code> a rep runs then sees only rows where <code>rep_name</code> matches their database user.<span class="cite">2</span></p>
+</div>
+<div class="stats"><div>retrieve<b>251ms</b></div><div>generate<b>1.4s</b></div><div>cited<b>2/5</b></div><div>model<b>qwen3.8-27b</b></div></div></div>
+<div class="card" style="margin-top:16px"><div class="ch"><b>Context</b><span>5 passages from the fused top 5</span></div>
+<div class="src"><i>1</i><span><b>Row Security Policies</b> &nbsp;pg §5.10</span><span class="n">unused</span></div>
+<div class="src"><i>2</i><span><b>Row Security Policies</b> &nbsp;pg §5.10</span><span class="u">cited</span></div>
+<div class="src"><i>3</i><span><b>Row Security Policies</b> &nbsp;pg §5.10</span><span class="u">cited</span></div>
+<div class="src"><i>4</i><span><b>Privileges</b> &nbsp;pg §5.9</span><span class="n">unused</span></div>
+<div class="src"><i>5</i><span><b>INSERT, Examples</b> &nbsp;pg sql-insert</span><span class="n">unused</span></div></div>
+</div>
+<div>
+<div class="card"><div class="ch"><b>Trace</b><span>bm25 &rarr; dense &rarr; rrf</span></div>
+<div class="tr">
+<div class="col"><h5>BM25 <i>&lt;1ms</i></h5>
+<div class="row"><i>1</i>Aggregate Functions</div><div class="row"><i>2</i>GROUP BY and HAVING</div><div class="row"><i>3</i>COPY, Parameters</div><div class="row"><i>4</i>Window Functions</div><div class="row"><i>5</i>Populating a DB</div><div class="row"><i>6</i>Temporary Tables</div><div class="row"><i>7</i>GROUP BY and HAVING</div><div class="row"><i>8</i>Privileges</div><div class="row h"><i>9</i>Row Security</div></div>
+<div class="col"><h5>Dense <i>224ms</i></h5>
+<div class="row h"><i>1</i>Row Security</div><div class="row h"><i>2</i>Row Security</div><div class="row h"><i>3</i>Row Security</div><div class="row h"><i>4</i>Row Security</div><div class="row h"><i>5</i>Row Security</div><div class="row h"><i>6</i>Row Security</div><div class="row"><i>7</i>INSERT, Examples</div><div class="row"><i>8</i>SELECT, Locking</div><div class="row"><i>9</i>COPY, Notes</div></div>
+<div class="col"><h5>RRF <i>k=60</i></h5>
+<div class="row h"><i>1</i>Row Security</div><div class="row h"><i>2</i>Row Security</div><div class="row h"><i>3</i>Row Security</div><div class="row"><i>4</i>Privileges</div><div class="row"><i>5</i>INSERT, Examples</div><div class="row x"><i>6</i>GROUP BY and HAVING</div><div class="row x"><i>7</i>Index-Only Scans</div><div class="row x"><i>8</i>GROUP BY and HAVING</div><div class="row x h"><i>9</i>Row Security</div></div>
+</div>
+<div class="why"><b>Vocabulary gap.</b> Query says "sees their own rows", docs say "row security policy". BM25 ranks the page #9, dense #1, fused #1.</div></div>
+<div class="card" style="margin-top:16px"><div class="ch"><b>Test split</b><span>nDCG@10, n = 56</span></div>
+<div class="ev">
+<div class="br"><span>bm25</span><div class="t"><div class="f" style="width:61.8%"></div></div><span class="v">0.618</span></div>
+<div class="br"><span>dense bge-large</span><div class="t"><div class="f" style="width:73.8%;transition-delay:.08s"></div></div><span class="v">0.738</span></div>
+<div class="br me"><span>hybrid (this)</span><div class="t"><div class="f" style="width:71.2%;transition-delay:.16s"></div></div><span class="v">0.712</span></div>
+<div class="br"><span>dense qwen3-0.6b</span><div class="t"><div class="f" style="width:80.8%;transition-delay:.24s"></div></div><span class="v">0.808</span></div>
+<div class="br"><span>hybrid + reranker</span><div class="t"><div class="f" style="width:81.5%;transition-delay:.32s"></div></div><span class="v">0.815</span></div>
+</div></div>
+</div></div></main></div>
+<div class="mk">D · developer tool · mockup</div>
+<script>
+(function(){const R=matchMedia('(prefers-reduced-motion: reduce)').matches,W=m=>new Promise(r=>setTimeout(r,R?0:m));
+const ps=[...document.querySelectorAll('.ans p')];
+ps.forEach(p=>{[...p.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(t);return}const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)});c.replaceWith(f)}else c.classList.add('w')})});
+(async()=>{await W(400);
+ (async()=>{for(const col of document.querySelectorAll('.tr .col')){for(const r of col.querySelectorAll('.row')){r.classList.add('on');await W(45)}}document.querySelector('.why').classList.add('on');document.querySelector('.ev').classList.add('on')})();
+ for(const[i,p]of ps.entries()){for(const w of p.querySelectorAll('.w')){w.classList.add('on');await W(30)}if(i===0){document.querySelector('pre').classList.add('on');await W(700)}}})();})();
+</script></body></html>

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "bm25 k1=0.9 b=0.4 (BEIR/Anserini settings)",
+  "n": 300,
+  "ndcg@10": 0.6671,
+  "ndcg@10_ci": "[0.621, 0.713]",
+  "recall@100": 0.9026,
+  "published_bm25_ndcg@10": 0.665,
+  "published_bm25_recall@100": 0.908
+ },
+ {
+  "name": "bm25 k1=1.2 b=0.75 (this project's defaults)",
+  "n": 300,
+  "ndcg@10": 0.6693,
+  "ndcg@10_ci": "[0.622, 0.714]",
+  "recall@100": 0.9026,
+  "published_bm25_ndcg@10": 0.665,
+  "published_bm25_recall@100": 0.908
+ }
+]

@@ -1,0 +1,12 @@
+[project]
+name = "ragscratch"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest", "rank_bm25"]  # rank_bm25 is only a test oracle, never used by the code
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
